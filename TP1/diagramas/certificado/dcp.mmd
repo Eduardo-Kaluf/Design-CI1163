@@ -1,0 +1,93 @@
+%% Diagrama de Classes de Projeto (parcial) - caso de uso: Emitir Certificado de Conclusão
+%% Renderizado com o layout ELK (@mermaid-js/layout-elk) e linhas retas.
+classDiagram
+    direction TB
+
+    class ControladorCertificado {
+        +acessarPainelCurso(idCurso: int) Progresso
+        +emitirCertificado() Certificado
+        +baixarCertificado() Arquivo
+        +compartilharCertificado() String
+    }
+    class CatalogoCursos {
+        +buscarCurso(idCurso: int) Curso
+    }
+    class Usuario["Usuário"] {
+        #idDoUsuario : int
+        +nome : String
+        #email : String
+        -senha : String
+        -dataCadastro : Date
+        +getNome() String
+    }
+    class Aluno {
+        -idade : int
+        +obterProgresso(c: Curso) Progresso
+        +adicionarCertificado(cert: Certificado) void
+    }
+    class Progresso {
+        +calcularPercentual() float
+        +estaCompleto() boolean
+        +listarPendencias() List~String~
+        +emitirCertificado() Certificado
+    }
+    class Curso {
+        #idCurso : int
+        +titulo : String
+        +descricao : String
+        +linguagensUtilizadas : String[]
+        +nivelDificuldade : int
+        +getTitulo() String
+        +calcularCargaHoraria() Time
+    }
+    class Modulo["Módulo"] {
+        #idModulo : int
+        +titulo : String
+        +ordemNoCurso : int
+        +descricao : String
+        +calcularDuracao() Time
+    }
+    class Aula {
+        #idAula : int
+        +titulo : String
+        +videoURL : String
+        +duracao : Time
+        +transcricao : String
+        +resumo : String
+        +getDuracao() Time
+    }
+    class Exercicio["Exercício"] {
+        #idExercicio : int
+        +enunciado : String
+        +codigoApoio : Arquivo
+        +dificuldade : int
+    }
+    class Certificado {
+        -tokenValidacao : String
+        +dataEmissao : Date
+        +cargaHoraria : Time
+        +Certificado(aluno: Aluno, curso: Curso, cargaHoraria: Time)
+        -gerarTokenValidacao() String
+        +gerarPDF() Arquivo
+        +gerarLinkValidacao() String
+    }
+
+    Usuario <|-- Aluno
+
+    ControladorCertificado --> "1 catalogo" CatalogoCursos
+    ControladorCertificado --> "1 alunoLogado" Aluno
+    ControladorCertificado --> "0..1 progressoAtual" Progresso
+    ControladorCertificado --> "0..1 certificadoAtual" Certificado
+    CatalogoCursos --> "0..* cursos" Curso
+
+    Aluno "1 aluno" -- "0..* progressos" Progresso
+    Aluno "1 aluno" -- "0..* certificados" Certificado
+    Progresso --> "1 curso" Curso
+    Progresso --> "0..* aulasConcluidas" Aula
+    Progresso --> "0..* exerciciosResolvidos" Exercicio
+    Progresso ..> Certificado : «create»
+    Certificado --> "1 curso" Curso
+
+    Curso "1" *-- "0..* modulos" Modulo
+    Modulo "1" *-- "0..* aulas" Aula
+    Modulo "1" o-- "0..* exercicios" Exercicio

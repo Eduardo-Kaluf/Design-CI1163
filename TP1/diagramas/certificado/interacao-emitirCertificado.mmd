@@ -1,0 +1,56 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% Diagrama de interação - operação de sistema: emitirCertificado()
+sequenceDiagram
+    actor A as :Aluno
+    participant ctrl as :ControladorCertificado
+    participant p as p: Progresso
+    participant c as c: Curso
+    participant m as m: Modulo
+    participant a as a: Aluno
+
+    A->>+ctrl: emitirCertificado()
+    ctrl->>+p: completo = estaCompleto()
+    p-->>-ctrl: completo
+    alt completo
+        ctrl->>+p: cert = emitirCertificado()
+        p->>+c: ch = calcularCargaHoraria()
+        loop para cada módulo m de c
+            c->>+m: d = calcularDuracao()
+            m-->>-c: d
+        end
+        c-->>-p: ch
+        create participant cert as cert: Certificado
+        p->>cert: «create» Certificado(a, c, ch)
+        cert->>cert: tokenValidacao = gerarTokenValidacao()
+        p->>a: adicionarCertificado(cert)
+        p-->>-ctrl: cert
+        ctrl-->>A: certificado gerado (PDF)
+    else não completo
+        ctrl->>+p: pendencias = listarPendencias()
+        p-->>-ctrl: pendencias
+        ctrl-->>A: certificado bloqueado e pendencias
+    end
+    deactivate ctrl
