@@ -983,4 +983,58 @@
     \label{fig:cadastro-int-senha}
   \end{figure}
 
+  % ===========================================================================
+  \clearpage
+  \section{Projeto do Caso de Uso: Realizar login}\label{sec:projeto-login}
+
+  \subsection{Diagrama de Sequência do Sistema (DSS)}
+
+  % Fonte editável: diagramas/login/dss.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{login-dss.pdf}
+    \caption{DSS do caso de uso Realizar login.}
+    \label{fig:login-dss}
+  \end{figure}
+
+  \clearpage
+  \subsection{Contratos de Operação}
+
+  \renewcommand{\arraystretch}{1.3}
+  \subsubsection{Contrato CO18: informarEmailLogin}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{informarEmailLogin(email: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar login (passo 1 e retorno de E1). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada. \\ \hline
+    Pós-condições & O e-mail informado foi guardado para a validação das
+    credenciais e o sistema solicitou a senha. \\ \hline
+  \end{tabular}
+
+  \subsubsection{Contrato CO19: autenticar}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{autenticar(senha: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar login (passos 2 a 4 e exceções E1 e E2). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada e há um e-mail
+    guardado pela operação \texttt{informarEmailLogin}. \\ \hline
+    Pós-condições & Se as credenciais forem válidas, uma sessão foi iniciada para
+    o usuário cadastrado e ele foi encaminhado para o menu principal.
+    Em E1, o e-mail informado foi descartado e o sistema solicitou o e-mail novamente.
+    Em E2, o e-mail informado foi mantido e o sistema solicitou a senha novamente.
+    Nos dois casos de erro, o visitante permaneceu sem sessão autenticada. \\ \hline
+  \end{tabular}
+  \renewcommand{\arraystretch}{1}
+
+  \clearpage
+  \subsection{Diagrama de Interação}
+
+  % Fonte editável: diagramas/login/interacao-login.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.82\textheight,keepaspectratio]{login-interacao-login.pdf}
+    \caption{Diagrama de interação do caso de uso Realizar login.}
+    \label{fig:login-interacao}
+  \end{figure}
+
 \end{document}
