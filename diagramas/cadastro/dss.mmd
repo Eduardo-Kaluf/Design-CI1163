@@ -1,0 +1,55 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% DSS - Caso de uso: Realizar cadastro
+sequenceDiagram
+    actor V as :Visitante
+    participant S as :Sistema
+    actor A as :Serviço de Autenticação
+
+    loop até aceitar o e-mail
+        V->>S: informarEmail(email)
+        S->>A: validarEmail(email)
+        A-->>S: situação do e-mail
+        alt E1 - e-mail recusado
+            S-->>V: e-mail inválido, temporário ou de spam
+        else E2 - e-mail já cadastrado
+            S-->>V: e-mail já cadastrado. Deseja realizar login?
+        else e-mail aceito
+            S-->>V: solicitação da senha
+        end
+    end
+
+    loop até concluir o cadastro
+        V->>S: informarSenha(senha)
+        S->>A: validarSenha(senha)
+        A-->>S: resultado da validação
+        alt E3 - senha viola a RN01
+            S-->>V: senha recusada pela RN01
+        else senha válida
+            S->>A: salvarCredenciais(email, senha)
+            A-->>S: credenciais salvas
+            S-->>V: encaminhamento para o login
+        end
+    end
