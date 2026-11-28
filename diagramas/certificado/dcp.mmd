@@ -1,4 +1,4 @@
-%% Diagrama de Classes de Projeto (parcial) - caso de uso: Emitir Certificado de Conclusão
+%% Diagrama de Classes de Projeto (parcial) - casos de uso: Emitir Certificado de Conclusão e Criação de Curso
 %% Renderizado com o layout ELK (@mermaid-js/layout-elk) e linhas retas.
 classDiagram
     direction TB
@@ -9,8 +9,15 @@ classDiagram
         +baixarCertificado() Arquivo
         +compartilharCertificado() String
     }
+    class ControladorCurso {
+        +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
+        +finalizarCriacaoSemConteudo() String
+        -validarDados(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) boolean
+    }
     class CatalogoCursos {
+        +adicionarCurso(c: Curso) void
         +buscarCurso(idCurso: int) Curso
+        +removerCursosExpirados(dataAtual: Date) int
     }
     class Usuario["Usuário"] {
         #idDoUsuario : int
@@ -24,6 +31,14 @@ classDiagram
         -idade : int
         +obterProgresso(c: Curso) Progresso
         +adicionarCertificado(cert: Certificado) void
+        +ativarPerfilProfessor() Professor
+    }
+    class Professor {
+        +especialidade : String
+        +biografiaProfissional : String
+        +Professor()
+        +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
+        +adicionarCursoCoordenado(c: Curso) void
     }
     class Progresso {
         +calcularPercentual() float
@@ -37,6 +52,13 @@ classDiagram
         +descricao : String
         +linguagensUtilizadas : String[]
         +nivelDificuldade : int
+        +dataCriacao : Date
+        +prazoExpiracao : Date
+        +vazio : boolean
+        +Curso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int)
+        +calcularPrazoExpiracao(dias: int) Date
+        +estaVazio() boolean
+        +estaExpirado(dataAtual: Date) boolean
         +getTitulo() String
         +calcularCargaHoraria() Time
     }
@@ -73,12 +95,23 @@ classDiagram
     }
 
     Usuario <|-- Aluno
+    Usuario <|-- Professor
 
     ControladorCertificado --> "1 catalogo" CatalogoCursos
     ControladorCertificado --> "1 alunoLogado" Aluno
     ControladorCertificado --> "0..1 progressoAtual" Progresso
     ControladorCertificado --> "0..1 certificadoAtual" Certificado
+
+    ControladorCurso --> "1 catalogo" CatalogoCursos
+    ControladorCurso --> "1 alunoLogado" Aluno
+    ControladorCurso --> "0..1 cursoAtual" Curso
+
     CatalogoCursos --> "0..* cursos" Curso
+
+    Aluno "1" --> "0..1 perfilProfessor" Professor
+    Aluno ..> Professor : «create»
+    Professor "1" --> "1..* cursosCoordenados" Curso
+    Professor ..> Curso : «create»
 
     Aluno "1 aluno" -- "0..* progressos" Progresso
     Aluno "1 aluno" -- "0..* certificados" Certificado

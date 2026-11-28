@@ -1,0 +1,41 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+sequenceDiagram
+    %% DSS - Caso de uso: Criação de Curso
+    actor A as :Aluno
+    participant S as :Sistema
+
+    A->>S: criarCurso(titulo, descricao, linguagens, nivelDificuldade)
+    alt dados válidos
+        S-->>A: curso criado e usuário promovido a professor
+        alt professor adiciona conteúdo agora
+            note over A, S: ref: Gerenciar Conteúdo do Curso
+        else A1 - professor não adiciona nenhum conteúdo
+            A->>S: finalizarCriacaoSemConteudo()
+            S-->>A: aviso de remoção em 7 dias caso permaneça vazio (RN01)
+        end
+    else dados obrigatórios inválidos ou ausentes
+        S-->>A: erro de validação dos dados do curso
+    end

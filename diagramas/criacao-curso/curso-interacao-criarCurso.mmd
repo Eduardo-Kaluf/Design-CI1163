@@ -1,0 +1,53 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+sequenceDiagram
+    %% Diagrama de interação - operação de sistema: criarCurso(titulo, descricao, linguagens, nivelDificuldade)
+    actor A as :Aluno
+    participant ctrl as :ControladorCurso
+    participant a as alunoLogado: Aluno
+    participant cat as :CatalogoCursos
+
+    A->>+ctrl: criarCurso(titulo, descricao, linguagens, nivelDificuldade)
+    ctrl->>ctrl: valido = validarDados(titulo, descricao, linguagens, nivelDificuldade)
+    alt valido
+        ctrl->>+a: p = ativarPerfilProfessor()
+        opt perfilProfessor == null
+            create participant p as p: Professor
+            a->>p: «create» Professor()
+        end
+        a-->>-ctrl: p
+        ctrl->>+p: c = criarCurso(titulo, descricao, linguagens, nivelDificuldade)
+        create participant c as c: Curso
+        p->>c: «create» Curso(titulo, descricao, linguagens, nivelDificuldade)
+        c->>c: prazoExpiracao = calcularPrazoExpiracao(7)
+        p->>p: adicionarCursoCoordenado(c)
+        p-->>-ctrl: c
+        ctrl->>+cat: adicionarCurso(c)
+        cat-->>-ctrl: void
+        ctrl-->>A: dados do curso c criado
+    else não valido
+        ctrl-->>A: erro de validação dos dados
+    end
+    deactivate ctrl

@@ -601,4 +601,89 @@
     \caption{Diagrama de interação da operação \texttt{compartilharCertificado}.}
     \label{fig:certificado-int-compartilhar}
   \end{figure}
+  
+  % ===========================================================================
+  \clearpage
+  \section{Projeto do Caso de Uso: Criação de Curso}\label{sec:projeto-curso}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Diagrama de Sequência do Sistema (DSS)}
+
+  % Fonte editável: diagramas/curso-dss.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{curso-dss.pdf}
+    \caption{DSS do caso de uso Criação de Curso.}
+    \label{fig:curso-dss}
+  \end{figure}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Contratos de Operação}
+
+  \renewcommand{\arraystretch}{1.3}
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO5: criarCurso}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int)} \\ \hline
+    Referências cruzadas & Caso de uso Criação de Curso (passos 1 e 2, fluxo alternativo A1 e RN01). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; os dados obrigatórios (\texttt{titulo}, \texttt{descricao}, \texttt{linguagens} e \texttt{nivelDificuldade}) são válidos. \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item caso \textit{a}.perfilProfessor fosse nulo, uma instância \textit{p} de Professor foi criada e associada a \textit{a};
+      \item uma instância \textit{c} de Curso foi criada;
+      \item \textit{c} foi associada a \textit{p} (associação \texttt{cursosCoordenados}) e adicionada ao CatalogoCursos;
+      \item \textit{c}.titulo recebeu \texttt{titulo};
+      \item \textit{c}.descricao recebeu \texttt{descricao};
+      \item \textit{c}.linguagensUtilizadas recebeu \texttt{linguagens};
+      \item \textit{c}.nivelDificuldade recebeu \texttt{nivelDificuldade};
+      \item \textit{c}.dataCriacao recebeu a data atual do sistema;
+      \item \textit{c}.prazoExpiracao recebeu \textit{c}.dataCriacao acrescida de 7 dias (RN01);
+      \item \textit{c}.vazio recebeu \texttt{true}.
+    \end{itemize} \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO6: finalizarCriacaoSemConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{finalizarCriacaoSemConteudo()} \\ \hline
+    Referências cruzadas & Caso de uso Criação de Curso (fluxo alternativo A1 e RN01). \\ \hline
+    Pré-condições & A operação \texttt{criarCurso} foi executada e o curso \textit{c} encontra-se selecionado (\texttt{cursoAtual}) sem módulos ou conteúdos cadastrados. \\ \hline
+    Pós-condições & Nenhuma. O estado de \textit{c} permanece inalterado (\textit{c}.vazio permanece \texttt{true}, mantendo o prazo de 7 dias para remoção automática conforme a RN01) e o sistema exibe o aviso ao professor. \\ \hline
+  \end{tabular}
+  \renewcommand{\arraystretch}{1}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Diagramas de Interação}
+
+  \begin{landscape}
+  \subsubsection{criarCurso}
+  % Fonte editável: diagramas/curso-interacao-criarCurso.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{curso-interacao-criarCurso.pdf}
+    \caption{Diagrama de interação da operação \texttt{criarCurso}.}
+    \label{fig:curso-int-criar}
+  \end{figure}
+  \end{landscape}
+
+  \subsubsection{finalizarCriacaoSemConteudo}
+  % Fonte editável: diagramas/curso-interacao-finalizarCriacaoSemConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{curso-interacao-finalizarCriacaoSemConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{finalizarCriacaoSemConteudo}.}
+    \label{fig:curso-int-finalizar}
+  \end{figure}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Justificativa dos Padrões GRASP}
+
+  \begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=2pt]
+    \item \textbf{Controlador (Controller):} A classe \texttt{ControladorCurso} atua como controlador de caso de uso (\textit{use-case controller}), centralizando o recebimento das operações de sistema (\texttt{criarCurso} e \texttt{finalizarCriacaoSemConteudo}) e coordenando o fluxo de validação e delegação sem acoplar a interface gráfica às regras de domínio.
+    \item \textbf{Criador (Creator):} A classe \texttt{Aluno} recebeu a responsabilidade de instanciar \texttt{Professor} (\texttt{ativarPerfilProfessor}) por agregar diretamente esse perfil (\texttt{0..1}) e deter o contexto da sessão autenticada. De forma análoga, \texttt{Professor} instancia \texttt{Curso} (\texttt{criarCurso}), pois registra e coordena os cursos criados (\texttt{1..*}) e recebe os parâmetros necessários para sua inicialização.
+    \item \textbf{Especialista na Informação (Information Expert):} A classe \texttt{Curso} concentra as operações \texttt{calcularPrazoExpiracao}, \texttt{estaVazio} e \texttt{estaExpirado}, pois detém os atributos temporais (\texttt{dataCriacao} e \texttt{prazoExpiracao}) e a composição de módulos necessária para verificar a regra de negócio RN01.
+    \item \textbf{Baixo Acoplamento (Low Coupling):} O armazenamento e a consulta global dos cursos criados são delegados ao \texttt{CatalogoCursos}, evitando que \texttt{Professor} ou \texttt{ControladorCurso} dependam diretamente de estruturas de persistência compartilhadas com os demais casos de uso do sistema.
+  \end{itemize}
 \end{document}
