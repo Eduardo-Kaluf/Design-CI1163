@@ -1,0 +1,53 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% Diagrama de Interação: selecionarAula
+sequenceDiagram
+    actor Aluno as :Aluno
+    participant Ctrl as :AulaController
+    participant c as c: Curso
+    participant m as m: Modulo
+    participant aula as aula: Aula
+    participant p as p: Progresso
+
+    Aluno->>Ctrl: selecionarAula(idAula)
+    activate Ctrl
+    Ctrl->>+c: buscarAula(idAula)
+    loop para cada módulo m de c
+        c->>+m: buscarAula(idAula)
+        m-->>-c: aula
+    end
+    c-->>-Ctrl: aula
+
+    Ctrl->>+aula: isDisponivel()
+    aula-->>-Ctrl: disponivel
+
+    alt disponivel == true
+        Ctrl->>+p: registrarAcessoAula(aula)
+        p-->>-Ctrl: ok
+        Ctrl-->>Aluno: aula (vídeo, transcrição, resumo e exercícios)
+    else E2 - disponivel == false
+        Ctrl-->>Aluno: erro (AulaIndisponivelException)
+    end
+    deactivate Ctrl

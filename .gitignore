@@ -2,3 +2,8 @@
 *.aux
 *.log
 *.out
+*.sh
+bin/
+__pycache__/
+*.class
+*.dat

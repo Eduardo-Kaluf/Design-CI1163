@@ -686,4 +686,238 @@
     \item \textbf{Especialista na Informação (Information Expert):} A classe \texttt{Curso} concentra as operações \texttt{calcularPrazoExpiracao}, \texttt{estaVazio} e \texttt{estaExpirado}, pois detém os atributos temporais (\texttt{dataCriacao} e \texttt{prazoExpiracao}) e a composição de módulos necessária para verificar a regra de negócio RN01.
     \item \textbf{Baixo Acoplamento (Low Coupling):} O armazenamento e a consulta global dos cursos criados são delegados ao \texttt{CatalogoCursos}, evitando que \texttt{Professor} ou \texttt{ControladorCurso} dependam diretamente de estruturas de persistência compartilhadas com os demais casos de uso do sistema.
   \end{itemize}
+
+
+  % ===========================================================================
+  \clearpage
+  \section{Projeto do Caso de Uso: Realizar Aula Interativa}\label{sec:projeto-aula-interativa}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Diagrama de Sequência do Sistema (DSS)}
+
+  % Fonte editável: diagramas/aula-interativa/dss.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.82\textheight,keepaspectratio]{aula-interativa-dss.pdf}
+    \caption{DSS do caso de uso Realizar Aula Interativa.}
+    \label{fig:aula-interativa-dss}
+  \end{figure}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Contratos de Operação}
+
+  \renewcommand{\arraystretch}{1.3}
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO7: listarCursos}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{listarCursos()} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (passo 1). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema. \\ \hline
+    Pós-condições & Nenhuma. Trata-se de uma operação de consulta: o sistema apenas retorna a lista de instâncias de \texttt{Curso} disponíveis. \\ \hline
+  \end{tabular}
+
+  \needspace{12\baselineskip}
+  \subsubsection{Contrato CO8: selecionarCurso}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{selecionarCurso(idCurso: int)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (passos 2 e 3). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; existe uma instância \textit{c} de \texttt{Curso} com o \texttt{idCurso} informado. \\ \hline
+    Pós-condições & O curso \textit{c} torna-se o curso selecionado na sessão atual (\texttt{cursoAtual}); caso ainda não exista uma instância \textit{p} de \texttt{Progresso} associada a \textit{a} e a \textit{c}, \textit{p} foi criada e inicializada com \textit{p}.aulasConcluidas = 0, \textit{p}.exerciciosResolvidos = 0 e \textit{p}.percentualConcluido = 0.0. \\ \hline
+  \end{tabular}
+
+  \needspace{13\baselineskip}
+  \subsubsection{Contrato CO9: selecionarAula}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{selecionarAula(idAula: int)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (passos 4 e 5, fluxo de exceção E2 e RN02). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; um curso \textit{c} está selecionado; existe uma instância \textit{aula} de \texttt{Aula} pertencente a um \texttt{Modulo} de \textit{c} com o \texttt{idAula} informado. \\ \hline
+    Pós-condições & Se \textit{aula}.disponivel for verdadeiro: \textit{aula} torna-se a aula ativa na sessão (\texttt{aulaAtual}), o acesso de \textit{a} a \textit{aula} é registrado em \textit{p} (habilitando a RN02) e seu conteúdo (\texttt{videoURL}, \texttt{transcricao}, \texttt{resumo}) e exercícios do módulo são exibidos. Caso contrário (fluxo E2), nenhuma instância é criada ou modificada. \\ \hline
+  \end{tabular}
+
+  \needspace{11\baselineskip}
+  \subsubsection{Contrato CO10: executarCodigo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{executarCodigo(codigo: String, linguagem: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (passo 6, fluxo de exceção E1 e RN04). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; uma aula \textit{aula} está selecionada e disponível; o serviço \texttt{ICompiladorIntegrado} está ativo. \\ \hline
+    Pós-condições & Nenhuma instância persistente de domínio é criada ou modificada. O código é executado diretamente no compilador integrado (RN04) e o resultado (\texttt{saida} ou \texttt{mensagemErro}, no fluxo E1) é retornado ao aluno. \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO11: resolverExercicio}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{resolverExercicio(idExercicio: int, codigoSolucao: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (passo 7, RN01 e RN04). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado; uma aula \textit{aula} está selecionada; existe uma instância \textit{ex} de \texttt{Exercicio} com o \texttt{idExercicio} informado no módulo atual; existe instância \textit{p} de \texttt{Progresso} associada a \textit{a} e a \textit{c}. \\ \hline
+    Pós-condições & Se o \texttt{ICompiladorIntegrado} validar \texttt{codigoSolucao} como aprovada e \textit{ex} ainda não constar como resolvido em \textit{p}:
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item \textit{ex} foi registrado como resolvido em \textit{p};
+      \item \textit{p}.exerciciosResolvidos foi incrementado em 1;
+      \item \textit{p}.percentualConcluido foi recalculado e salvo automaticamente (RN01).
+    \end{itemize}
+    Caso a solução seja reprovada, \textit{p} não é alterado. \\ \hline
+  \end{tabular}
+
+  \needspace{13\baselineskip}
+  \subsubsection{Contrato CO12: favoritarAula}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{favoritarAula()} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (fluxo alternativo A1). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível que ainda não foi favoritada por \textit{a}. \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item uma instância \textit{fav} de \texttt{Favorito} foi criada;
+      \item \textit{fav} foi associada ao aluno \textit{a} e à aula \textit{aula};
+      \item \textit{fav}.dataDeAdicao recebeu a data atual do sistema.
+    \end{itemize} \\ \hline
+  \end{tabular}
+
+  \needspace{15\baselineskip}
+  \subsubsection{Contrato CO13: criarAnotacao}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{criarAnotacao(conteudo: String, timestampMaterial: LocalTime)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (fluxo alternativo A2 e RN03). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível; \texttt{conteudo} não é vazio. \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item uma instância \textit{anot} de \texttt{Anotacao} foi criada;
+      \item \textit{anot} foi associada ao aluno \textit{a} (associação Realiza) e à aula \textit{aula} (RN03);
+      \item \textit{anot}.conteudo recebeu \texttt{conteudo};
+      \item \textit{anot}.timestampMaterial recebeu \texttt{timestampMaterial};
+      \item \textit{anot}.dataCriacao recebeu a data atual do sistema.
+    \end{itemize} \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO14: ajustarVelocidadeVideo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{ajustarVelocidadeVideo(velocidade: float)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (fluxo alternativo A3). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível; \texttt{velocidade} > 0. \\ \hline
+    Pós-condições & Nenhuma instância persistente de domínio é criada ou modificada; apenas o atributo \texttt{velocidadeVideo} da sessão atual é atualizado para \texttt{velocidade}. \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO15: concluirAula}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{concluirAula()} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (passos 8 e 9, fluxo alternativo A4, RN01 e RN02). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado; a aula \textit{aula} foi previamente acessada por \textit{a} (RN02); existe uma instância \textit{p} de \texttt{Progresso} associada a \textit{a} e ao curso \textit{c}. \\ \hline
+    Pós-condições & Se \textit{aula} ainda não estiver marcada como concluída em \textit{p}:
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item \textit{aula} foi registrada como concluída em \textit{p};
+      \item \textit{p}.aulasConcluidas foi incrementado em 1;
+      \item \textit{p}.percentualConcluido foi recalculado e salvo automaticamente (RN01);
+      \item uma instância \textit{status} de \texttt{StatusConclusao} foi criada indicando se \textit{p}.percentualConcluido atingiu 100\% (acionando o ponto de extensão A4 para \texttt{emitirCertificado()}).
+    \end{itemize} \\ \hline
+  \end{tabular}
+  \renewcommand{\arraystretch}{1}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Diagramas de Interação}
+
+  \subsubsection{listarCursos}
+  % Fonte editável: diagramas/aula-interativa/interacao-listarCursos.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{aula-interativa-interacao-listarCursos.pdf}
+    \caption{Diagrama de interação da operação \texttt{listarCursos}.}
+    \label{fig:aula-int-listar}
+  \end{figure}
+
+  \subsubsection{selecionarCurso}
+  % Fonte editável: diagramas/aula-interativa/interacao-selecionarCurso.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{aula-interativa-interacao-selecionarCurso.pdf}
+    \caption{Diagrama de interação da operação \texttt{selecionarCurso}.}
+    \label{fig:aula-int-selecionar-curso}
+  \end{figure}
+
+  \begin{landscape}
+  \subsubsection{selecionarAula}
+  % Fonte editável: diagramas/aula-interativa/interacao-selecionarAula.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{aula-interativa-interacao-selecionarAula.pdf}
+    \caption{Diagrama de interação da operação \texttt{selecionarAula}.}
+    \label{fig:aula-int-selecionar-aula}
+  \end{figure}
+  \end{landscape}
+
+  \subsubsection{executarCodigo}
+  % Fonte editável: diagramas/aula-interativa/interacao-executarCodigo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{aula-interativa-interacao-executarCodigo.pdf}
+    \caption{Diagrama de interação da operação \texttt{executarCodigo}.}
+    \label{fig:aula-int-executar}
+  \end{figure}
+
+  \begin{landscape}
+  \subsubsection{resolverExercicio}
+  % Fonte editável: diagramas/aula-interativa/interacao-resolverExercicio.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{aula-interativa-interacao-resolverExercicio.pdf}
+    \caption{Diagrama de interação da operação \texttt{resolverExercicio}.}
+    \label{fig:aula-int-resolver}
+  \end{figure}
+  \end{landscape}
+
+  \subsubsection{favoritarAula}
+  % Fonte editável: diagramas/aula-interativa/interacao-favoritarAula.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth]{aula-interativa-interacao-favoritarAula.pdf}
+    \caption{Diagrama de interação da operação \texttt{favoritarAula}.}
+    \label{fig:aula-int-favoritar}
+  \end{figure}
+
+  \subsubsection{criarAnotacao}
+  % Fonte editável: diagramas/aula-interativa/interacao-criarAnotacao.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{aula-interativa-interacao-criarAnotacao.pdf}
+    \caption{Diagrama de interação da operação \texttt{criarAnotacao}.}
+    \label{fig:aula-int-anotacao}
+  \end{figure}
+
+  \subsubsection{ajustarVelocidadeVideo}
+  % Fonte editável: diagramas/aula-interativa/interacao-ajustarVelocidadeVideo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{aula-interativa-interacao-ajustarVelocidadeVideo.pdf}
+    \caption{Diagrama de interação da operação \texttt{ajustarVelocidadeVideo}.}
+    \label{fig:aula-int-velocidade}
+  \end{figure}
+
+  \subsubsection{concluirAula}
+  % Fonte editável: diagramas/aula-interativa/interacao-concluirAula.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.78\textheight,keepaspectratio]{aula-interativa-interacao-concluirAula.pdf}
+    \caption{Diagrama de interação da operação \texttt{concluirAula}.}
+    \label{fig:aula-int-concluir}
+  \end{figure}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Justificativa dos Padrões GRASP}
+
+  \begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=2pt]
+    \item \textbf{Controlador (Controller):} A classe \texttt{AulaController} atua como controlador de caso de uso (\textit{use-case controller}), centralizando o recebimento das operações de sistema de realização da aula interativa e coordenando o estado da sessão atual (\texttt{cursoAtual}, \texttt{aulaAtual} e \texttt{velocidadeVideo}) sem acoplar a interface CLI às regras de negócio.
+    \item \textbf{Criador (Creator):} A classe \texttt{Aluno} recebeu a responsabilidade de instanciar \texttt{Favorito} (\texttt{adicionarFavorito}), \texttt{Anotacao} (\texttt{adicionarAnotacao}) e \texttt{Progresso} (\texttt{obterOuCriarProgresso}), pois agrega diretamente essas entidades no modelo conceitual e detém o contexto do aluno autenticado.
+    \item \textbf{Especialista na Informação (Information Expert):} A classe \texttt{Progresso} concentra o controle de aulas acessadas (\texttt{registrarAcessoAula} e \texttt{aulaFoiAcessada}), a atualização automática de conclusões (\texttt{registrarAulaConcluida} e \texttt{registrarExercicioResolvido}) e o cálculo de conclusão do curso (\texttt{recalcularPercentual} e \texttt{estaCompleto}), pois detém os contadores e históricos necessários para cumprir as regras RN01 e RN02. De forma complementar, \texttt{Curso} e \texttt{Modulo} localizam suas respectivas aulas e exercícios por meio de \texttt{buscarAula} e \texttt{buscarExercicio}.
+    \item \textbf{Baixo Acoplamento e Polimorfismo (Low Coupling / Polymorphism):} A consulta de cursos e a execução/validação de códigos são desacopladas por meio das interfaces \texttt{IRepositorioDados} e \texttt{ICompiladorIntegrado}, permitindo que \texttt{AulaController} interaja com o compilador integrado (RN04) sem depender de detalhes de infraestrutura ou persistência.
+  \end{itemize} 
+
 \end{document}

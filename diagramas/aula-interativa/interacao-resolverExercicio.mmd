@@ -1,0 +1,48 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% Diagrama de Interação: resolverExercicio
+sequenceDiagram
+    actor Aluno as :Aluno
+    participant Ctrl as :AulaController
+    participant m as m: Modulo
+    participant Comp as :ICompiladorIntegrado
+    participant p as p: Progresso
+
+    Aluno->>Ctrl: resolverExercicio(idExercicio, codigoSolucao)
+    activate Ctrl
+    Ctrl->>+m: buscarExercicio(idExercicio)
+    m-->>-Ctrl: ex
+    Ctrl->>+Comp: validarSolucao(ex, codigoSolucao)
+    Comp-->>-Ctrl: resEx: ResultadoExercicio
+
+    alt resEx.isAprovado() == true
+        Ctrl->>+p: registrarExercicioResolvido(ex)
+        p->>p: recalcularPercentual(c)
+        p-->>-Ctrl: percentualConcluido
+        Ctrl-->>Aluno: resEx (aprovado e percentualConcluido)
+    else resEx.isAprovado() == false
+        Ctrl-->>Aluno: resEx (reprovado)
+    end
+    deactivate Ctrl

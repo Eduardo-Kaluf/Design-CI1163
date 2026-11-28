@@ -1,0 +1,37 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% Diagrama de Interação: criarAnotacao
+sequenceDiagram
+    actor Aluno as :Aluno
+    participant Ctrl as :AulaController
+    participant a as alunoLogado: Aluno
+    participant anot as anot: Anotacao
+
+    Aluno->>+Ctrl: criarAnotacao(conteudo, timestampMaterial)
+    Ctrl->>+a: adicionarAnotacao(aula, conteudo, timestampMaterial)
+    a->>+anot: <<create>> Anotacao(aula, conteudo, timestampMaterial, dataAtual)
+    anot-->>-a: anot
+    a-->>-Ctrl: anot
+    Ctrl-->>-Aluno: anot
