@@ -42,7 +42,7 @@ sequenceDiagram
         ctrl->>+repo: salvarCurso(cursoAtual)
         repo-->>-ctrl: void
         ctrl-->>P: módulo m criado
-    else reprovado na validação
+    else E1 - título reprovado na validação
         ctrl-->>P: erro (RegraNegocioException)
     end
     deactivate ctrl

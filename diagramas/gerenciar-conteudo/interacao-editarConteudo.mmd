@@ -30,7 +30,7 @@ sequenceDiagram
     participant x as conteudoAtual: Conteudo
     participant repo as :IRepositorioDados
 
-    P->>+ctrl: editarConteudo(idConteudo, tipo, novosDados)
+    P->>+ctrl: editarConteudo(novosDados)
     ctrl->>+val: aprovado = validar(novosDados)
     val-->>-ctrl: aprovado
     alt aprovado

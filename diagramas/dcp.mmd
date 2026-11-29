@@ -39,13 +39,12 @@ classDiagram
         +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
         +acessarPainelCurso(idCurso: int) List~Modulo~
         +selecionarConteudo(idConteudo: int, tipo: String) Conteudo
-        +editarConteudo(idConteudo: int, tipo: String, novosDados: Dados) void
+        +editarConteudo(novosDados: Dados) void
         +removerConteudo(idConteudo: int, tipo: String) void
         +confirmarRemocao() void
         +criarModulo(titulo: String, descricao: String) Modulo
         +adicionarConteudo(idModulo: int, tipo: String, dados: Dados) Conteudo
         -validarDados(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) boolean
-        -verificarCriador(a: Aluno, c: Curso) boolean
     }
     class AulaController {
         -repositorio : IRepositorioDados
@@ -160,6 +159,7 @@ classDiagram
         +adicionarAnotacao(aula: Aula, conteudo: String, timestampMaterial: Time) Anotacao
         +adicionarCertificado(cert: Certificado) void
         +ativarPerfilProfessor() Professor
+        +ehCriadorDe(c: Curso) boolean
     }
     class Professor {
         +especialidade : String
@@ -167,6 +167,7 @@ classDiagram
         +Professor()
         +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
         +adicionarCursoCoordenado(c: Curso) void
+        +coordena(c: Curso) boolean
     }
     class Curso {
         #idCurso : int
@@ -241,7 +242,7 @@ classDiagram
         +estaCompleto() boolean
         +listarPendencias() List~String~
         +emitirCertificado() Certificado
-        +removerReferencia(x: Conteudo, totalItens: int) void
+        +removerReferencia(x: Conteudo) void
     }
     class Anotacao {
         #idAnotacao : int
