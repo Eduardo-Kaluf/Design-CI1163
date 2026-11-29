@@ -27,7 +27,7 @@ sequenceDiagram
     actor A as :Aluno
     participant ctrl as :CursoController
     participant a as alunoLogado: Aluno
-    participant cat as :IRepositorioDados
+    participant repo as :IRepositorioDados
 
     A->>+ctrl: criarCurso(titulo, descricao, linguagens, nivelDificuldade)
     ctrl->>ctrl: valido = validarDados(titulo, descricao, linguagens, nivelDificuldade)
@@ -41,13 +41,14 @@ sequenceDiagram
         ctrl->>+p: c = criarCurso(titulo, descricao, linguagens, nivelDificuldade)
         create participant c as c: Curso
         p->>c: «create» Curso(titulo, descricao, linguagens, nivelDificuldade)
-        c->>c: prazoExpiracao = calcularPrazoExpiracao(7)
         p->>p: adicionarCursoCoordenado(c)
         p-->>-ctrl: c
-        ctrl->>+cat: salvarCurso(c)
-        cat-->>-ctrl: void
+        ctrl->>+repo: salvarCurso(c)
+        repo-->>-ctrl: void
+        ctrl->>+repo: salvarUsuario(alunoLogado)
+        repo-->>-ctrl: void
         ctrl-->>A: dados do curso c criado
-    else não valido
-        ctrl-->>A: erro de validação dos dados
+    else E1 - dados inválidos ou ausentes
+        ctrl-->>A: erro de validação dos dados do curso
     end
     deactivate ctrl

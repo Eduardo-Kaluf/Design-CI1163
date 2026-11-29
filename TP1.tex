@@ -86,9 +86,7 @@
   módulos, e cada módulo em aulas (com vídeo, transcrição e resumo), exercícios
   (com enunciado, código de apoio e dificuldade) e materiais de apoio para
   download. O sistema deverá validar automaticamente todo conteúdo antes de
-  publicá-lo, recusando conteúdo inadequado ou não relacionado ao curso. Um
-  curso que permanecer sem conteúdo deverá ser removido após 7 dias, com aviso
-  prévio ao professor.
+  publicá-lo, recusando conteúdo inadequado ou não relacionado ao curso.
 
   O sistema deverá permitir que o professor gerencie o conteúdo dos seus
   cursos, adicionando, editando e removendo aulas, exercícios e materiais de apoio, com
@@ -200,23 +198,19 @@
 
   \fluxotitulo{Fluxos Alternativos:}
   \begin{passos}
-    \passo{A1} No passo 3, o professor não adiciona nenhum conteúdo. O sistema
-    avisa que o curso será removido em 7 dias caso permaneça vazio (RN01) e o
-    caso de uso é encerrado.
+    \passo{A1} No passo 3, o professor opta por não adicionar conteúdo agora. O
+    curso é mantido sem conteúdo, podendo recebê-lo depois pelo caso de uso
+    Gerenciar Conteúdo do Curso, e o caso de uso é encerrado.
   \end{passos}
 
   \fluxotitulo{Fluxos de Exceção:}
   \begin{passos}
-    \passo{E1} No passo 3, o conteúdo é classificado como inadequado ou não
+    \passo{E1} No passo 2, os dados do curso são inválidos ou estão ausentes. O
+    sistema informa o usuário e o fluxo retorna ao passo 1.
+    \passo{E2} No passo 3, o conteúdo é classificado como inadequado ou não
     relacionado ao curso. O tratamento segue o fluxo de exceção E1 de Gerenciar
     Conteúdo do Curso.
   \end{passos}
-
-  \needspace{4\baselineskip}\campo{Regras de Negócio}
-  \begin{itens}
-    \item \textbf{RN01} -- Todo curso deve ter algum conteúdo. Um curso que
-    permanecer vazio é removido após 7 dias.
-  \end{itens}
 
   % ---------------------------------------------------------------------------
   \casodeuso{Gerenciar Conteúdo do Curso}
@@ -644,17 +638,17 @@
 
   % ===========================================================================
   \clearpage
-  \section{Criação de Curso}\label{sec:projeto-curso}
+  \section{Criação de Curso}\label{sec:projeto-criacao-curso}
 
   % ---------------------------------------------------------------------------
   \subsection{Diagrama de Sequência do Sistema (DSS)}
 
-  % Fonte editável: diagramas/criacao-curso/curso-dss.mmd
+  % Fonte editável: diagramas/criacao-curso/dss.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.75\textwidth]{curso-dss.pdf}
+    \includegraphics[width=0.75\textwidth]{criacao-curso-dss.pdf}
     \caption{DSS do caso de uso Criação de Curso.}
-    \label{fig:curso-dss}
+    \label{fig:criacao-curso-dss}
   \end{figure}
 
   % ---------------------------------------------------------------------------
@@ -667,31 +661,16 @@
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int)} \\ \hline
-    Referências cruzadas & Caso de uso Criação de Curso (passos 1 e 2, fluxo alternativo A1 e RN01). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado no sistema; os dados obrigatórios (\texttt{titulo}, \texttt{descricao}, \texttt{linguagens} e \texttt{nivelDificuldade}) são válidos. \\ \hline
-    Pós-condições &
+    Referências cruzadas & Caso de uso Criação de Curso (passos 1 e 2 e fluxo de exceção E1). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema. \\ \hline
+    Pós-condições & Se os dados forem válidos:
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item caso \textit{a}.perfilProfessor fosse nulo, uma instância \textit{p} de Professor foi criada e associada a \textit{a};
-      \item uma instância \textit{c} de Curso foi criada;
-      \item \textit{c} foi associada a \textit{p} (associação \texttt{cursosCoordenados}) e armazenada no repositório de dados (\texttt{IRepositorioDados});
-      \item \textit{c}.titulo recebeu \texttt{titulo};
-      \item \textit{c}.descricao recebeu \texttt{descricao};
-      \item \textit{c}.linguagensUtilizadas recebeu \texttt{linguagens};
-      \item \textit{c}.nivelDificuldade recebeu \texttt{nivelDificuldade};
-      \item \textit{c}.dataCriacao recebeu a data atual do sistema;
-      \item \textit{c}.prazoExpiracao recebeu \textit{c}.dataCriacao acrescida de 7 dias (RN01);
-      \item \textit{c}.vazio recebeu \texttt{true}.
-    \end{itemize} \\ \hline
-  \end{tabular}
-
-  \needspace{10\baselineskip}
-  \subsubsection{Contrato CO7: finalizarCriacaoSemConteudo}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{finalizarCriacaoSemConteudo()} \\ \hline
-    Referências cruzadas & Caso de uso Criação de Curso (fluxo alternativo A1 e RN01). \\ \hline
-    Pré-condições & A operação \texttt{criarCurso} foi executada e o curso \textit{c} encontra-se selecionado (\texttt{cursoAtual}) sem módulos ou conteúdos cadastrados. \\ \hline
-    Pós-condições & Nenhuma. O estado de \textit{c} permanece inalterado (\textit{c}.vazio permanece \texttt{true}, mantendo o prazo de 7 dias para remoção automática conforme a RN01) e o sistema exibe o aviso ao professor. \\ \hline
+      \item caso \textit{a} ainda não possuísse perfil de professor, uma instância \textit{p} de Professor foi criada e associada a \textit{a} (\texttt{perfilProfessor});
+      \item uma instância \textit{c} de Curso foi criada e associada a \textit{p} (\texttt{cursosCoordenados});
+      \item \textit{c}.titulo, \textit{c}.descricao, \textit{c}.linguagensUtilizadas e \textit{c}.nivelDificuldade receberam os dados informados;
+      \item \textit{c} e \textit{a} foram armazenados no repositório de dados.
+    \end{itemize}
+    Caso contrário (E1), nenhuma instância foi criada ou modificada. \\ \hline
   \end{tabular}
   \renewcommand{\arraystretch}{1}
 
@@ -700,23 +679,14 @@
   \subsection{Diagramas de Interação}
 
   \subsubsection{criarCurso}
-  % Fonte editável: diagramas/criacao-curso/curso-interacao-criarCurso.mmd
+  % Fonte editável: diagramas/criacao-curso/interacao-criarCurso.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{curso-interacao-criarCurso.pdf}
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{criacao-curso-interacao-criarCurso.pdf}
     \caption{Diagrama de interação da operação \texttt{criarCurso}.}
-    \label{fig:curso-int-criar}
+    \label{fig:criacao-curso-int-criarCurso}
   \end{figure}
   \end{landscape}
-
-  \subsubsection{finalizarCriacaoSemConteudo}
-  % Fonte editável: diagramas/criacao-curso/curso-interacao-finalizarCriacaoSemConteudo.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth]{curso-interacao-finalizarCriacaoSemConteudo.pdf}
-    \caption{Diagrama de interação da operação \texttt{finalizarCriacaoSemConteudo}.}
-    \label{fig:curso-int-finalizar}
-  \end{figure}
 
   % ===========================================================================
   \clearpage
@@ -739,7 +709,7 @@
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO8: acessarPainelCurso}
+  \subsubsection{Contrato CO7: acessarPainelCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
@@ -749,7 +719,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO9: selecionarConteudo}
+  \subsubsection{Contrato CO8: selecionarConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarConteudo(idConteudo: int, tipo: String)} \\ \hline
@@ -759,7 +729,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO10: editarConteudo}
+  \subsubsection{Contrato CO9: editarConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{editarConteudo(idConteudo: int, tipo: String, novosDados: Dados)} \\ \hline
@@ -776,7 +746,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO11: removerConteudo}
+  \subsubsection{Contrato CO10: removerConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{removerConteudo(idConteudo: int, tipo: String)} \\ \hline
@@ -786,7 +756,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO12: confirmarRemocao}
+  \subsubsection{Contrato CO11: confirmarRemocao}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{confirmarRemocao()} \\ \hline
@@ -801,7 +771,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO13: criarModulo}
+  \subsubsection{Contrato CO12: criarModulo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{criarModulo(titulo: String, descricao: String)} \\ \hline
@@ -818,7 +788,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO14: adicionarConteudo}
+  \subsubsection{Contrato CO13: adicionarConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{adicionarConteudo(idModulo: int, tipo: String, dados: Dados)} \\ \hline
@@ -831,7 +801,6 @@
       \item \textit{x} foi associada a \textit{m};
       \item os atributos de \textit{x} receberam os valores de \texttt{dados};
       \item \textit{x} está disponível aos alunos;
-      \item se \textit{c}.vazio era \texttt{true}, \textit{c}.vazio recebeu \texttt{false};
       \item nenhuma instância de Progresso foi alterada (RN03).
     \end{itemize}
     Caso contrário (fluxo E1), nenhuma instância foi criada e a ação é bloqueada. \\ \hline
@@ -927,7 +896,7 @@
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO15: listarCursos}
+  \subsubsection{Contrato CO14: listarCursos}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{listarCursos()} \\ \hline
@@ -937,7 +906,7 @@
   \end{tabular}
 
   \needspace{12\baselineskip}
-  \subsubsection{Contrato CO16: selecionarCurso}
+  \subsubsection{Contrato CO15: selecionarCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarCurso(idCurso: int)} \\ \hline
@@ -947,7 +916,7 @@
   \end{tabular}
 
   \needspace{13\baselineskip}
-  \subsubsection{Contrato CO17: selecionarAula}
+  \subsubsection{Contrato CO16: selecionarAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarAula(idAula: int)} \\ \hline
@@ -957,7 +926,7 @@
   \end{tabular}
 
   \needspace{11\baselineskip}
-  \subsubsection{Contrato CO18: executarCodigo}
+  \subsubsection{Contrato CO17: executarCodigo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{executarCodigo(codigo: String, linguagem: String)} \\ \hline
@@ -967,7 +936,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO19: resolverExercicio}
+  \subsubsection{Contrato CO18: resolverExercicio}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{resolverExercicio(idExercicio: int, codigoSolucao: String)} \\ \hline
@@ -983,7 +952,7 @@
   \end{tabular}
 
   \needspace{13\baselineskip}
-  \subsubsection{Contrato CO20: favoritarAula}
+  \subsubsection{Contrato CO19: favoritarAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{favoritarAula()} \\ \hline
@@ -998,7 +967,7 @@
   \end{tabular}
 
   \needspace{15\baselineskip}
-  \subsubsection{Contrato CO21: criarAnotacao}
+  \subsubsection{Contrato CO20: criarAnotacao}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{criarAnotacao(conteudo: String, timestampMaterial: LocalTime)} \\ \hline
@@ -1015,7 +984,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO22: ajustarVelocidadeVideo}
+  \subsubsection{Contrato CO21: ajustarVelocidadeVideo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{ajustarVelocidadeVideo(velocidade: float)} \\ \hline
@@ -1025,7 +994,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO23: concluirAula}
+  \subsubsection{Contrato CO22: concluirAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{concluirAula()} \\ \hline
@@ -1150,7 +1119,7 @@
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO24: acessarPainelCurso}
+  \subsubsection{Contrato CO23: acessarPainelCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
@@ -1163,7 +1132,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO25: emitirCertificado}
+  \subsubsection{Contrato CO24: emitirCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{emitirCertificado()} \\ \hline
@@ -1190,7 +1159,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO26: baixarCertificado}
+  \subsubsection{Contrato CO25: baixarCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{baixarCertificado()} \\ \hline
@@ -1203,7 +1172,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO27: compartilharCertificado}
+  \subsubsection{Contrato CO26: compartilharCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{compartilharCertificado()} \\ \hline

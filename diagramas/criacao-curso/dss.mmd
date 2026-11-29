@@ -18,20 +18,26 @@ config:
     loopTextColor: "#000000"
     activationBkgColor: "#ffffff"
     activationBorderColor: "#000000"
+    noteBkgColor: "#ffffff"
+    noteBorderColor: "#000000"
+    noteTextColor: "#000000"
   themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
   sequence:
     mirrorActors: false
 ---
 sequenceDiagram
-    %% Diagrama de interação - operação de sistema: finalizarCriacaoSemConteudo()
+    %% DSS - Caso de uso: Criação de Curso
     actor A as :Aluno
-    participant ctrl as :CursoController
-    participant c as cursoAtual: Curso
+    participant S as :Sistema
 
-    A->>+ctrl: finalizarCriacaoSemConteudo()
-    ctrl->>+c: vazio = estaVazio()
-    c-->>-ctrl: vazio
-    alt vazio
-        ctrl-->>A: aviso de remoção em 7 dias caso permaneça vazio (RN01)
+    A->>S: criarCurso(titulo, descricao, linguagens, nivelDificuldade)
+    alt dados válidos
+        S-->>A: curso criado e usuário promovido a professor
+        alt professor adiciona conteúdo agora
+            note over A, S: ref: Gerenciar Conteúdo do Curso
+        else A1 - professor não adiciona conteúdo agora
+            note over A, S: curso mantido sem conteúdo, caso de uso encerrado
+        end
+    else E1 - dados inválidos ou ausentes
+        S-->>A: erro de validação dos dados do curso
     end
-    deactivate ctrl

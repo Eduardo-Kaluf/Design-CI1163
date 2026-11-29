@@ -42,8 +42,6 @@ sequenceDiagram
         m->>x: «create» Aula, Exercicio ou MaterialDeApoio (conforme tipo)
         m->>m: adicionarConteudo(x)
         m-->>-ctrl: x
-        ctrl->>+c: marcarComoNaoVazio()
-        c-->>-ctrl: void
         ctrl->>+repo: salvarCurso(cursoAtual)
         repo-->>-ctrl: void
         ctrl-->>P: conteúdo x adicionado e disponível aos alunos

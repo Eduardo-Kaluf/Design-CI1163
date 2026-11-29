@@ -37,7 +37,6 @@ classDiagram
         -cursoAtual : Curso
         -conteudoAtual : Conteudo
         +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
-        +finalizarCriacaoSemConteudo() String
         +acessarPainelCurso(idCurso: int) List~Modulo~
         +selecionarConteudo(idConteudo: int, tipo: String) Conteudo
         +editarConteudo(idConteudo: int, tipo: String, novosDados: Dados) void
@@ -175,13 +174,7 @@ classDiagram
         +descricao : String
         +linguagensUtilizadas : String[]
         +nivelDificuldade : int
-        +dataCriacao : Date
-        +prazoExpiracao : Date
-        +vazio : boolean
         +Curso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int)
-        +calcularPrazoExpiracao(dias: int) Date
-        +estaVazio() boolean
-        +marcarComoNaoVazio() void
         +getTitulo() String
         +getModulos() List~Modulo~
         +buscarAula(idAula: int) Aula
