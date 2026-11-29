@@ -1,0 +1,53 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+sequenceDiagram
+    %% Diagrama de interação - operação de sistema: adicionarConteudo(idModulo, tipo, dados)
+    actor P as :Professor
+    participant ctrl as :CursoController
+    participant val as :ValidadorConteudo
+    participant c as cursoAtual: Curso
+    participant m as m: Modulo
+    participant repo as :IRepositorioDados
+
+    P->>+ctrl: adicionarConteudo(idModulo, tipo, dados)
+    ctrl->>+val: aprovado = validar(dados)
+    val-->>-ctrl: aprovado
+    alt aprovado
+        ctrl->>+c: m = buscarModulo(idModulo)
+        c-->>-ctrl: m
+        ctrl->>+m: x = criarConteudo(tipo, dados)
+        create participant x as x: Conteudo
+        m->>x: «create» Conteudo(dados)
+        m->>m: adicionarConteudo(x)
+        m-->>-ctrl: x
+        ctrl->>+c: marcarComoNaoVazio()
+        c-->>-ctrl: void
+        ctrl->>+repo: salvarCurso(cursoAtual)
+        repo-->>-ctrl: void
+        ctrl-->>P: conteúdo x adicionado e disponível aos alunos
+    else E1 - conteúdo reprovado na validação
+        ctrl-->>P: erro (RegraNegocioException)
+    end
+    deactivate ctrl

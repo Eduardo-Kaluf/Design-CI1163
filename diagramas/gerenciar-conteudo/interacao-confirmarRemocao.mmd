@@ -1,0 +1,61 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+sequenceDiagram
+    %% Diagrama de interação - operação de sistema: confirmarRemocao()
+    actor P as :Professor
+    participant ctrl as :CursoController
+    participant c as cursoAtual: Curso
+    participant m as m: Modulo
+    participant repo as :IRepositorioDados
+    participant a as a: Aluno
+    participant p as p: Progresso
+
+    P->>+ctrl: confirmarRemocao()
+    ctrl->>+c: removerConteudo(conteudoAtual)
+    c->>c: m = buscarModuloDe(conteudoAtual)
+    c->>+m: remover(conteudoAtual)
+    m-->>-c: void
+    c-->>-ctrl: void
+    ctrl->>+repo: salvarCurso(cursoAtual)
+    repo-->>-ctrl: void
+    opt conteudoAtual é Aula ou Exercicio
+        ctrl->>+c: totalItens = getTotalItensAvaliaveis()
+        c-->>-ctrl: totalItens
+        ctrl->>+repo: alunos = listarUsuarios()
+        repo-->>-ctrl: alunos
+        loop para cada aluno a de alunos
+            ctrl->>+a: p = getProgresso(idCurso)
+            a-->>-ctrl: p
+            opt p != null
+                ctrl->>+p: removerReferencia(conteudoAtual, totalItens)
+                p->>p: recalcularPercentual()
+                p-->>-ctrl: void
+                ctrl->>+repo: salvarUsuario(a)
+                repo-->>-ctrl: void
+            end
+        end
+    end
+    ctrl-->>P: conteúdo removido, progresso dos alunos preservado (RN03)
+    deactivate ctrl

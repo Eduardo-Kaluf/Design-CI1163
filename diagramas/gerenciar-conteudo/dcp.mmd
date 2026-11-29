@@ -1,0 +1,132 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    secondaryColor: "#ffffff"
+    tertiaryColor: "#ffffff"
+  themeCSS: ".node rect, .node path, .relation { stroke-width: 1px !important; }"
+---
+%% Diagrama de Classes de Projeto (parcial) - caso de uso: Gerenciar Conteúdo do Curso
+classDiagram
+    direction TB
+
+    class CursoController {
+        -cursoAtual : Curso
+        -conteudoAtual : Conteudo
+        +acessarPainelCurso(idCurso: int) List~Modulo~
+        +selecionarConteudo(idConteudo: int, tipo: String) Conteudo
+        +editarConteudo(idConteudo: int, tipo: String, novosDados: Dados) void
+        +removerConteudo(idConteudo: int, tipo: String) void
+        +confirmarRemocao() void
+        +criarModulo(titulo: String, descricao: String) Modulo
+        +adicionarConteudo(idModulo: int, tipo: String, dados: Dados) Conteudo
+        -verificarCriador(a: Aluno, c: Curso) boolean
+    }
+    class IRepositorioDados {
+        <<interface>>
+        +buscarCursoPorId(idCurso: int) Curso
+        +salvarCurso(c: Curso) void
+        +listarUsuarios() List~Aluno~
+        +salvarUsuario(a: Aluno) void
+    }
+    class ValidadorConteudo {
+        +validar(dados: Dados) boolean
+    }
+    class Dados {
+        <<dataType>>
+    }
+    class Conteudo {
+        <<interface>>
+        +atualizar(dados: Dados) void
+    }
+    class Aluno {
+        +getProgresso(idCurso: int) Progresso
+    }
+    class Professor {
+        +especialidade : String
+        +biografiaProfissional : String
+    }
+    class Curso {
+        #idCurso : int
+        +titulo : String
+        +vazio : boolean
+        +getModulos() List~Modulo~
+        +buscarModulo(idModulo: int) Modulo
+        +buscarModuloDe(x: Conteudo) Modulo
+        +buscarConteudo(idConteudo: int, tipo: String) Conteudo
+        +criarModulo(titulo: String, descricao: String) Modulo
+        +adicionarModulo(m: Modulo) void
+        +removerConteudo(x: Conteudo) void
+        +getTotalItensAvaliaveis() int
+        +marcarComoNaoVazio() void
+    }
+    class Modulo {
+        #idModulo : int
+        +titulo : String
+        +ordemNoCurso : int
+        +descricao : String
+        +criarConteudo(tipo: String, dados: Dados) Conteudo
+        +adicionarConteudo(x: Conteudo) void
+        +remover(x: Conteudo) void
+    }
+    class Aula {
+        #idAula : int
+        +titulo : String
+        +videoURL : String
+        +transcricao : String
+        +resumo : String
+        +atualizar(dados: Dados) void
+    }
+    class Exercicio {
+        #idExercicio : int
+        +enunciado : String
+        +codigoApoio : Arquivo
+        +dificuldade : int
+        +atualizar(dados: Dados) void
+    }
+    class MaterialDeApoio {
+        #idMaterial : int
+        +nomeArquivo : String
+        +urlDownload : String
+        +tipoArquivo : String
+        +atualizar(dados: Dados) void
+    }
+    class Progresso {
+        +aulasConcluidas : int
+        +exerciciosResolvidos : int
+        +percentualConcluido : float
+        +removerReferencia(x: Conteudo, totalItens: int) void
+        +recalcularPercentual() float
+    }
+
+    CursoController --> IRepositorioDados
+    CursoController --> ValidadorConteudo
+    CursoController --> "1 alunoLogado" Aluno
+    CursoController --> "0..1 cursoAtual" Curso
+    CursoController --> "0..1 conteudoAtual" Conteudo
+    ValidadorConteudo ..> Dados
+    Conteudo ..> Dados
+
+    IRepositorioDados "1" --> "0..*" Curso
+    IRepositorioDados "1" --> "0..*" Aluno
+
+    Aluno "1" --> "0..1 perfilProfessor" Professor
+    Professor "1" --> "1..* cursosCoordenados" Curso
+    Aluno "1" --> "0..*" Progresso
+    Progresso --> "1 curso" Curso
+    Progresso ..> Conteudo
+
+    Curso "1" *-- "0..* modulos" Modulo
+    Curso ..> Modulo : «create»
+    Modulo "1" *-- "0..* aulas" Aula
+    Modulo "1" o-- "0..* exercicios" Exercicio
+    Modulo "1" o-- "0..* materiais" MaterialDeApoio
+    Modulo ..> Conteudo : «create»
+
+    Conteudo <|.. Aula
+    Conteudo <|.. Exercicio
+    Conteudo <|.. MaterialDeApoio
