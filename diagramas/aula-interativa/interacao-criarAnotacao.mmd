@@ -27,11 +27,19 @@ sequenceDiagram
     actor Aluno as :Aluno
     participant Ctrl as :AulaController
     participant a as alunoLogado: Aluno
-    participant anot as anot: Anotacao
+    participant Repo as :IRepositorioDados
 
-    Aluno->>+Ctrl: criarAnotacao(conteudo, timestampMaterial)
-    Ctrl->>+a: adicionarAnotacao(aula, conteudo, timestampMaterial)
-    a->>+anot: <<create>> Anotacao(aula, conteudo, timestampMaterial, dataAtual)
-    anot-->>-a: anot
-    a-->>-Ctrl: anot
-    Ctrl-->>-Aluno: anot
+    Aluno->>Ctrl: criarAnotacao(conteudo, timestampMaterial)
+    activate Ctrl
+    alt conteudo não vazio
+        Ctrl->>+a: anot = adicionarAnotacao(aulaAtual, conteudo, timestampMaterial)
+        create participant anot as anot: Anotacao
+        a->>anot: «create» Anotacao(aulaAtual, conteudo, timestampMaterial, dataAtual)
+        a-->>-Ctrl: anot
+        Ctrl->>+Repo: salvarUsuario(alunoLogado)
+        Repo-->>-Ctrl: void
+        Ctrl-->>Aluno: anot (anotação salva)
+    else E4 - anotação vazia
+        Ctrl-->>Aluno: erro (RegraNegocioException)
+    end
+    deactivate Ctrl

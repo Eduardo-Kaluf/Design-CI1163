@@ -1,0 +1,46 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+    noteBkgColor: "#ffffff"
+    noteBorderColor: "#000000"
+    noteTextColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% DSS 1/3 - Realizar Aula Interativa: acesso à aula (passos 1 a 5 e E2)
+sequenceDiagram
+    actor Aluno as :Aluno
+    participant Sistema as :Sistema
+
+    Aluno->>+Sistema: listarCursos()
+    Sistema-->>-Aluno: lista de cursos disponíveis
+
+    Aluno->>+Sistema: selecionarCurso(idCurso)
+    Sistema-->>-Aluno: aulas do curso organizadas por módulo
+
+    Aluno->>Sistema: selecionarAula(idAula)
+    activate Sistema
+    alt aula disponível
+        Sistema-->>Aluno: conteúdo da aula (vídeo, transcrição, resumo e exercícios)
+    else E2 - aula indisponível
+        Sistema-->>Aluno: mensagem informando indisponibilidade da aula
+    end
+    deactivate Sistema

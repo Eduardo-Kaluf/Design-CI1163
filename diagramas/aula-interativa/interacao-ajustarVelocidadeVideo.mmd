@@ -28,5 +28,5 @@ sequenceDiagram
     participant Ctrl as :AulaController
 
     Aluno->>+Ctrl: ajustarVelocidadeVideo(velocidade)
-    Ctrl->>Ctrl: setVelocidadeVideo(velocidade)
-    Ctrl-->>-Aluno: velocidade
+    Ctrl->>Ctrl: velocidadeVideo = velocidade
+    Ctrl-->>-Aluno: velocidadeVideo

@@ -26,31 +26,24 @@ config:
 sequenceDiagram
     actor Aluno as :Aluno
     participant Ctrl as :AulaController
-    participant p as p: Progresso
-    participant status as status: StatusConclusao
+    participant p as progressoAtual: Progresso
+    participant Repo as :IRepositorioDados
 
     Aluno->>Ctrl: concluirAula()
     activate Ctrl
-    Ctrl->>+p: aulaFoiAcessada(aula)
-    p-->>-Ctrl: acessada
+    Ctrl->>+p: percentual = registrarAulaConcluida(aulaAtual)
+    p->>p: recalcularPercentual()
+    p-->>-Ctrl: percentual
+    Ctrl->>+p: completo = estaCompleto()
+    p-->>-Ctrl: completo
+    Ctrl->>+Repo: salvarUsuario(alunoLogado)
+    Repo-->>-Ctrl: void
+    create participant status as status: StatusConclusao
+    Ctrl->>status: «create» StatusConclusao(true, completo, percentual)
 
-    alt acessada == true
-        Ctrl->>+p: registrarAulaConcluida(aula)
-        p->>p: recalcularPercentual()
-        p-->>-Ctrl: percentualConcluido
-
-        Ctrl->>+p: estaCompleto()
-        p-->>-Ctrl: completo
-
-        Ctrl->>+status: <<create>> StatusConclusao(true, completo, percentualConcluido)
-        status-->>-Ctrl: status
-
-        alt A4 - completo == true
-            Ctrl-->>Aluno: status (100% - oferecer certificado)
-        else completo == false
-            Ctrl-->>Aluno: status (aula concluída)
-        end
-    else RN02 - acessada == false
-        Ctrl-->>Aluno: erro (RegraNegocioException)
+    alt A4 - completo
+        Ctrl-->>Aluno: status (100%, oferta de emissão do certificado)
+    else progresso inferior a 100%
+        Ctrl-->>Aluno: status (aula concluída e progresso atualizado)
     end
     deactivate Ctrl

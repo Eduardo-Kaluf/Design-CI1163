@@ -313,7 +313,8 @@
   \subfluxo{A1 -- Favoritar aula}
   \begin{passos}
     \passo{A1.1} O aluno seleciona a opção de favoritar a aula.
-    \passo{A1.2} O sistema adiciona a aula à lista de favoritos do aluno.
+    \passo{A1.2} O sistema adiciona a aula à lista de favoritos do aluno, caso
+    ela ainda não esteja nessa lista.
     \passo{A1.3} O fluxo retorna ao passo 5.
   \end{passos}
 
@@ -328,7 +329,8 @@
 
   \subfluxo{A3 -- Ajustar velocidade do vídeo}
   \begin{passos}
-    \passo{A3.1} O aluno altera a velocidade de reprodução do vídeo.
+    \passo{A3.1} O aluno seleciona uma das velocidades de reprodução
+    disponíveis (de 0,5x a 2x).
     \passo{A3.2} O sistema ajusta a reprodução conforme selecionado.
     \passo{A3.3} O fluxo retorna ao passo 5.
   \end{passos}
@@ -357,6 +359,22 @@
     está disponível.
     \passo{E2.2} O sistema exibe uma mensagem informando a indisponibilidade.
     \passo{E2.3} O caso de uso é encerrado.
+  \end{passos}
+
+  \subfluxo{E3 -- Solução de exercício reprovada}
+  \begin{passos}
+    \passo{E3.1} No passo 7, o compilador integrado reprova a solução enviada.
+    \passo{E3.2} O sistema exibe o \textit{feedback} com os erros da solução, sem
+    alterar o progresso do aluno.
+    \passo{E3.3} O fluxo retorna ao passo 7.
+  \end{passos}
+
+  \subfluxo{E4 -- Anotação vazia}
+  \begin{passos}
+    \passo{E4.1} No passo A2.3, o aluno envia uma anotação sem texto.
+    \passo{E4.2} O sistema exibe uma mensagem informando que a anotação não pode
+    ser vazia.
+    \passo{E4.3} O fluxo retorna ao passo A2.3.
   \end{passos}
 
   \needspace{4\baselineskip}\campo{Pós-Condições}
@@ -889,14 +907,34 @@
   \section{Realizar Aula Interativa}\label{sec:projeto-aula-interativa}
 
   % ---------------------------------------------------------------------------
-  \subsection{Diagrama de Sequência do Sistema (DSS)}
+  \subsection{Diagramas de Sequência do Sistema (DSS)}
 
-  % Fonte editável: diagramas/aula-interativa/dss.mmd
+  O DSS deste caso de uso foi dividido em três diagramas a fim de garantir maior legibilidade.
+  Acesso à aula (passos 1 a 5), atividades práticas e a conclusão (passos 6 a 9) e os
+  recursos opcionais da aula (fluxos alternativos A1 a A3).
+
+  % Fonte editável: diagramas/aula-interativa/dss-acesso.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.82\textheight,keepaspectratio]{aula-interativa/dss.pdf}
-    \caption{DSS do caso de uso Realizar Aula Interativa.}
-    \label{fig:aula-interativa-dss}
+    \includegraphics[width=0.85\textwidth]{aula-interativa/dss-acesso.pdf}
+    \caption{DSS do caso de uso Realizar Aula Interativa: acesso à aula.}
+    \label{fig:aula-interativa-dss-acesso}
+  \end{figure}
+
+  % Fonte editável: diagramas/aula-interativa/dss-atividades.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{aula-interativa/dss-atividades.pdf}
+    \caption{DSS do caso de uso Realizar Aula Interativa: atividades práticas e conclusão.}
+    \label{fig:aula-interativa-dss-atividades}
+  \end{figure}
+
+  % Fonte editável: diagramas/aula-interativa/dss-recursos.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.85\textwidth,height=0.6\textheight,keepaspectratio]{aula-interativa/dss-recursos.pdf}
+    \caption{DSS do caso de uso Realizar Aula Interativa: recursos da aula.}
+    \label{fig:aula-interativa-dss-recursos}
   \end{figure}
 
   % ---------------------------------------------------------------------------
@@ -921,7 +959,12 @@
     Operação & \texttt{selecionarCurso(idCurso: int)} \\ \hline
     Referências cruzadas & Caso de uso Realizar Aula Interativa (passos 2 e 3). \\ \hline
     Pré-condições & O aluno \textit{a} está logado no sistema; existe uma instância \textit{c} de \texttt{Curso} com o \texttt{idCurso} informado. \\ \hline
-    Pós-condições & O curso \textit{c} torna-se o curso selecionado na sessão atual (\texttt{cursoAtual}); caso ainda não exista uma instância \textit{p} de \texttt{Progresso} associada a \textit{a} e a \textit{c}, \textit{p} foi criada e inicializada com \textit{p}.aulasConcluidas = 0, \textit{p}.exerciciosResolvidos = 0 e \textit{p}.percentualConcluido = 0.0. \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item \textit{c} tornou-se o curso selecionado na sessão (\texttt{cursoAtual});
+      \item se ainda não existia uma instância de \texttt{Progresso} associada a \textit{a} e a \textit{c}, uma instância \textit{p} foi criada, associada a \textit{a} e a \textit{c} e inicializada com \textit{p}.aulasConcluidas = 0, \textit{p}.exerciciosResolvidos = 0 e \textit{p}.percentualConcluido = 0.0;
+      \item o progresso \textit{p} de \textit{a} em \textit{c} tornou-se o progresso da sessão (\texttt{progressoAtual}) e foi salvo automaticamente (RN01).
+    \end{itemize} \\ \hline
   \end{tabular}
 
   \needspace{13\baselineskip}
@@ -930,8 +973,13 @@
     \hline
     Operação & \texttt{selecionarAula(idAula: int)} \\ \hline
     Referências cruzadas & Caso de uso Realizar Aula Interativa (passos 4 e 5, fluxo de exceção E2 e RN02). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado no sistema; um curso \textit{c} está selecionado; existe uma instância \textit{aula} de \texttt{Aula} pertencente a um \texttt{Modulo} de \textit{c} com o \texttt{idAula} informado. \\ \hline
-    Pós-condições & Se \textit{aula}.disponivel for verdadeiro: \textit{aula} torna-se a aula ativa na sessão (\texttt{aulaAtual}), o acesso de \textit{a} a \textit{aula} é registrado em \textit{p} (habilitando a RN02) e seu conteúdo (\texttt{videoURL}, \texttt{transcricao}, \texttt{resumo}) e exercícios do módulo são exibidos. Caso contrário (fluxo E2), nenhuma instância é criada ou modificada. \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; um curso \textit{c} está selecionado (\texttt{cursoAtual}) e \textit{p} é o progresso de \textit{a} em \textit{c} (\texttt{progressoAtual}); existe uma instância \textit{aula} de \texttt{Aula} pertencente a um \texttt{Modulo} de \textit{c} com o \texttt{idAula} informado. \\ \hline
+    Pós-condições & Se \textit{aula}.disponivel for verdadeiro:
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item \textit{aula} tornou-se a aula selecionada na sessão (\texttt{aulaAtual});
+      \item o acesso de \textit{a} a \textit{aula} foi registrado em \textit{p} (RN02) e salvo automaticamente (RN01).
+    \end{itemize}
+    Caso contrário (fluxo E2), nenhuma instância é criada ou modificada. \\ \hline
   \end{tabular}
 
   \needspace{11\baselineskip}
@@ -948,16 +996,16 @@
   \subsubsection{Contrato CO18: resolverExercicio}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{resolverExercicio(idExercicio: int, codigoSolucao: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar Aula Interativa (passo 7, RN01 e RN04). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado; uma aula \textit{aula} está selecionada; existe uma instância \textit{ex} de \texttt{Exercicio} com o \texttt{idExercicio} informado no módulo atual; existe instância \textit{p} de \texttt{Progresso} associada a \textit{a} e a \textit{c}. \\ \hline
+    Operação & \texttt{resolverExercicio(idExercicio: int, codigoSolucao: String, linguagem: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (passo 7, fluxo de exceção E3, RN01 e RN04). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado; um curso \textit{c} e uma aula \textit{aula} estão selecionados (\texttt{cursoAtual} e \texttt{aulaAtual}) e \textit{p} é o progresso de \textit{a} em \textit{c} (\texttt{progressoAtual}); existe uma instância \textit{ex} de \texttt{Exercicio} com o \texttt{idExercicio} informado no módulo de \textit{aula}. \\ \hline
     Pós-condições & Se o \texttt{ICompiladorIntegrado} validar \texttt{codigoSolucao} como aprovada e \textit{ex} ainda não constar como resolvido em \textit{p}:
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
       \item \textit{ex} foi registrado como resolvido em \textit{p};
       \item \textit{p}.exerciciosResolvidos foi incrementado em 1;
       \item \textit{p}.percentualConcluido foi recalculado e salvo automaticamente (RN01).
     \end{itemize}
-    Caso a solução seja reprovada, \textit{p} não é alterado. \\ \hline
+    Caso a solução seja reprovada (fluxo E3), \textit{p} não é alterado. \\ \hline
   \end{tabular}
 
   \needspace{13\baselineskip}
@@ -966,30 +1014,34 @@
     \hline
     Operação & \texttt{favoritarAula()} \\ \hline
     Referências cruzadas & Caso de uso Realizar Aula Interativa (fluxo alternativo A1). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível que ainda não foi favoritada por \textit{a}. \\ \hline
-    Pós-condições &
+    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível (\texttt{aulaAtual}). \\ \hline
+    Pós-condições & Se \textit{aula} ainda não estiver entre os favoritos de \textit{a}:
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
       \item uma instância \textit{fav} de \texttt{Favorito} foi criada;
       \item \textit{fav} foi associada ao aluno \textit{a} e à aula \textit{aula};
-      \item \textit{fav}.dataDeAdicao recebeu a data atual do sistema.
-    \end{itemize} \\ \hline
+      \item \textit{fav}.dataDeAdicao recebeu a data atual do sistema;
+      \item os dados de \textit{a} foram salvos.
+    \end{itemize}
+    Caso contrário, nenhuma instância é criada: o favorito existente é mantido. \\ \hline
   \end{tabular}
 
   \needspace{15\baselineskip}
   \subsubsection{Contrato CO20: criarAnotacao}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{criarAnotacao(conteudo: String, timestampMaterial: LocalTime)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar Aula Interativa (fluxo alternativo A2 e RN03). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível; \texttt{conteudo} não é vazio. \\ \hline
-    Pós-condições &
+    Operação & \texttt{criarAnotacao(conteudo: String, timestampMaterial: Time)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar Aula Interativa (fluxo alternativo A2, fluxo de exceção E4 e RN03). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível (\texttt{aulaAtual}). \\ \hline
+    Pós-condições & Se \texttt{conteudo} não for vazio:
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
       \item uma instância \textit{anot} de \texttt{Anotacao} foi criada;
       \item \textit{anot} foi associada ao aluno \textit{a} (associação Realiza) e à aula \textit{aula} (RN03);
       \item \textit{anot}.conteudo recebeu \texttt{conteudo};
       \item \textit{anot}.timestampMaterial recebeu \texttt{timestampMaterial};
-      \item \textit{anot}.dataCriacao recebeu a data atual do sistema.
-    \end{itemize} \\ \hline
+      \item \textit{anot}.dataCriacao recebeu a data atual do sistema;
+      \item os dados de \textit{a} foram salvos.
+    \end{itemize}
+    Caso contrário (fluxo E4), nenhuma instância é criada. \\ \hline
   \end{tabular}
 
   \needspace{10\baselineskip}
@@ -998,8 +1050,8 @@
     \hline
     Operação & \texttt{ajustarVelocidadeVideo(velocidade: float)} \\ \hline
     Referências cruzadas & Caso de uso Realizar Aula Interativa (fluxo alternativo A3). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível; \texttt{velocidade} > 0. \\ \hline
-    Pós-condições & Nenhuma instância persistente de domínio é criada ou modificada; apenas o atributo \texttt{velocidadeVideo} da sessão atual é atualizado para \texttt{velocidade}. \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; há uma aula \textit{aula} selecionada e disponível (\texttt{aulaAtual}); \texttt{velocidade} é uma das velocidades disponíveis. \\ \hline
+    Pós-condições & Nenhuma instância persistente de domínio é criada ou modificada; o atributo \texttt{velocidadeVideo} da sessão foi atualizado para \texttt{velocidade}. \\ \hline
   \end{tabular}
 
   \needspace{16\baselineskip}
@@ -1008,11 +1060,10 @@
     \hline
     Operação & \texttt{concluirAula()} \\ \hline
     Referências cruzadas & Caso de uso Realizar Aula Interativa (passos 8 e 9, fluxo alternativo A4, RN01 e RN02). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado; a aula \textit{aula} foi previamente acessada por \textit{a} (RN02); existe uma instância \textit{p} de \texttt{Progresso} associada a \textit{a} e ao curso \textit{c}. \\ \hline
-    Pós-condições & Se \textit{aula} ainda não estiver marcada como concluída em \textit{p}:
+    Pré-condições & O aluno \textit{a} está logado; um curso \textit{c} e uma aula \textit{aula} estão selecionados (\texttt{cursoAtual} e \texttt{aulaAtual}) e \textit{p} é o progresso de \textit{a} em \textit{c} (\texttt{progressoAtual}); o acesso de \textit{a} a \textit{aula} já foi registrado em \textit{p} por \texttt{selecionarAula} (RN02). \\ \hline
+    Pós-condições &
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item \textit{aula} foi registrada como concluída em \textit{p};
-      \item \textit{p}.aulasConcluidas foi incrementado em 1;
+      \item se \textit{aula} ainda não estava concluída, ela foi registrada como concluída em \textit{p} e \textit{p}.aulasConcluidas foi incrementado em 1;
       \item \textit{p}.percentualConcluido foi recalculado e salvo automaticamente (RN01);
       \item uma instância \textit{status} de \texttt{StatusConclusao} foi criada indicando se \textit{p}.percentualConcluido atingiu 100\% (acionando o ponto de extensão A4 para \texttt{emitirCertificado()}).
     \end{itemize} \\ \hline

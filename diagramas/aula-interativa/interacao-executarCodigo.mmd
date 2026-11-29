@@ -30,12 +30,12 @@ sequenceDiagram
 
     Aluno->>Ctrl: executarCodigo(codigo, linguagem)
     activate Ctrl
-    Ctrl->>+Comp: compilarEExecutar(codigo, linguagem)
-    Comp-->>-Ctrl: res: ResultadoExecucao
+    Ctrl->>+Comp: res = compilarEExecutar(codigo, linguagem)
+    Comp-->>-Ctrl: res
 
-    alt res.isSucesso() == true
+    alt res.isSucesso()
         Ctrl-->>Aluno: res (saida)
-    else E1 - res.isSucesso() == false
+    else E1 - erro na execução de código
         Ctrl-->>Aluno: res (mensagemErro)
     end
     deactivate Ctrl

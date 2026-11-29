@@ -27,11 +27,18 @@ sequenceDiagram
     actor Aluno as :Aluno
     participant Ctrl as :AulaController
     participant a as alunoLogado: Aluno
-    participant fav as fav: Favorito
+    participant Repo as :IRepositorioDados
 
-    Aluno->>+Ctrl: favoritarAula()
-    Ctrl->>+a: adicionarFavorito(aula)
-    a->>+fav: <<create>> Favorito(aula, dataAtual)
-    fav-->>-a: fav
+    Aluno->>Ctrl: favoritarAula()
+    activate Ctrl
+    Ctrl->>+a: fav = adicionarFavorito(aulaAtual)
+    a->>a: fav = buscarFavorito(aulaAtual)
+    opt fav == null
+        create participant fav as fav: Favorito
+        a->>fav: «create» Favorito(aulaAtual, dataAtual)
+    end
     a-->>-Ctrl: fav
-    Ctrl-->>-Aluno: fav
+    Ctrl->>+Repo: salvarUsuario(alunoLogado)
+    Repo-->>-Ctrl: void
+    Ctrl-->>Aluno: fav (aula favoritada)
+    deactivate Ctrl

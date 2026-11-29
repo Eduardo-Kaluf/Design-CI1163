@@ -29,6 +29,6 @@ sequenceDiagram
     participant Repo as :IRepositorioDados
 
     Aluno->>+Ctrl: listarCursos()
-    Ctrl->>+Repo: listarCursos()
-    Repo-->>-Ctrl: listaCursos
-    Ctrl-->>-Aluno: listaCursos
+    Ctrl->>+Repo: cursos = listarCursos()
+    Repo-->>-Ctrl: cursos
+    Ctrl-->>-Aluno: cursos

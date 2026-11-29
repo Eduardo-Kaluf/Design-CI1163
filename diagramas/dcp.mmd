@@ -52,17 +52,17 @@ classDiagram
         -alunoLogado : Aluno
         -cursoAtual : Curso
         -aulaAtual : Aula
+        -progressoAtual : Progresso
         -velocidadeVideo : float
         +listarCursos() List~Curso~
         +selecionarCurso(idCurso: int) List~Modulo~
         +selecionarAula(idAula: int) Aula
         +executarCodigo(codigo: String, linguagem: String) ResultadoExecucao
-        +resolverExercicio(idExercicio: int, codigoSolucao: String) ResultadoExercicio
+        +resolverExercicio(idExercicio: int, codigoSolucao: String, linguagem: String) ResultadoExercicio
         +favoritarAula() Favorito
         +criarAnotacao(conteudo: String, timestampMaterial: Time) Anotacao
-        +ajustarVelocidadeVideo(velocidade: float) void
+        +ajustarVelocidadeVideo(velocidade: float) float
         +concluirAula() StatusConclusao
-        -setVelocidadeVideo(velocidade: float) void
     }
     class CertificadoController {
         -repositorio : IRepositorioDados
@@ -94,7 +94,7 @@ classDiagram
     class ICompiladorIntegrado {
         <<interface>>
         +compilarEExecutar(codigo: String, linguagem: String) ResultadoExecucao
-        +validarSolucao(ex: Exercicio, codigoSolucao: String) ResultadoExercicio
+        +validarSolucao(ex: Exercicio, codigoSolucao: String, linguagem: String) ResultadoExercicio
     }
     class ValidadorConteudo {
         +validar(dados: Dados) boolean
@@ -156,6 +156,7 @@ classDiagram
         +obterOuCriarProgresso(c: Curso) Progresso
         +getProgresso(c: Curso) Progresso
         +adicionarFavorito(aula: Aula) Favorito
+        +buscarFavorito(aula: Aula) Favorito
         +adicionarAnotacao(aula: Aula, conteudo: String, timestampMaterial: Time) Anotacao
         +adicionarCertificado(cert: Certificado) void
         +ativarPerfilProfessor() Professor
@@ -234,8 +235,8 @@ classDiagram
         +aulasConcluidas : int
         +exerciciosResolvidos : int
         +percentualConcluido : float
+        +Progresso(c: Curso)
         +registrarAcessoAula(aula: Aula) void
-        +aulaFoiAcessada(aula: Aula) boolean
         +registrarAulaConcluida(aula: Aula) float
         +registrarExercicioResolvido(ex: Exercicio) float
         +recalcularPercentual() float
@@ -279,6 +280,7 @@ classDiagram
     AulaController --> "1 alunoLogado" Aluno
     AulaController --> "0..1 cursoAtual" Curso
     AulaController --> "0..1 aulaAtual" Aula
+    AulaController --> "0..1 progressoAtual" Progresso
     AulaController ..> StatusConclusao : «create»
     CertificadoController --> "1 repositorio" IRepositorioDados
     CertificadoController --> "1 alunoLogado" Aluno

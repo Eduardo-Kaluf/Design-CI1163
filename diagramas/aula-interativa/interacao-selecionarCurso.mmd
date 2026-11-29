@@ -31,10 +31,18 @@ sequenceDiagram
     participant a as alunoLogado: Aluno
 
     Aluno->>+Ctrl: selecionarCurso(idCurso)
-    Ctrl->>+Repo: buscarCursoPorId(idCurso)
+    Ctrl->>+Repo: c = buscarCursoPorId(idCurso)
     Repo-->>-Ctrl: c
-    Ctrl->>+c: getModulos()
-    c-->>-Ctrl: modulos
-    Ctrl->>+a: obterOuCriarProgresso(c)
+    Ctrl->>Ctrl: cursoAtual = c
+    Ctrl->>+a: p = obterOuCriarProgresso(c)
+    opt alunoLogado ainda não possui Progresso de c
+        create participant p as p: Progresso
+        a->>p: «create» Progresso(c)
+    end
     a-->>-Ctrl: p
-    Ctrl-->>-Aluno: modulos
+    Ctrl->>Ctrl: progressoAtual = p
+    Ctrl->>+Repo: salvarUsuario(alunoLogado)
+    Repo-->>-Ctrl: void
+    Ctrl->>+c: modulos = getModulos()
+    c-->>-Ctrl: modulos
+    Ctrl-->>-Aluno: modulos (aulas organizadas por módulo)

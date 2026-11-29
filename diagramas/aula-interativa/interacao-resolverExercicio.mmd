@@ -26,23 +26,29 @@ config:
 sequenceDiagram
     actor Aluno as :Aluno
     participant Ctrl as :AulaController
+    participant c as cursoAtual: Curso
     participant m as m: Modulo
     participant Comp as :ICompiladorIntegrado
-    participant p as p: Progresso
+    participant p as progressoAtual: Progresso
+    participant Repo as :IRepositorioDados
 
-    Aluno->>Ctrl: resolverExercicio(idExercicio, codigoSolucao)
+    Aluno->>Ctrl: resolverExercicio(idExercicio, codigoSolucao, linguagem)
     activate Ctrl
-    Ctrl->>+m: buscarExercicio(idExercicio)
+    Ctrl->>+c: m = buscarModuloDe(aulaAtual)
+    c-->>-Ctrl: m
+    Ctrl->>+m: ex = buscarExercicio(idExercicio)
     m-->>-Ctrl: ex
-    Ctrl->>+Comp: validarSolucao(ex, codigoSolucao)
-    Comp-->>-Ctrl: resEx: ResultadoExercicio
+    Ctrl->>+Comp: resEx = validarSolucao(ex, codigoSolucao, linguagem)
+    Comp-->>-Ctrl: resEx
 
-    alt resEx.isAprovado() == true
-        Ctrl->>+p: registrarExercicioResolvido(ex)
+    alt resEx.isAprovado()
+        Ctrl->>+p: percentual = registrarExercicioResolvido(ex)
         p->>p: recalcularPercentual()
-        p-->>-Ctrl: percentualConcluido
-        Ctrl-->>Aluno: resEx (aprovado e percentualConcluido)
-    else resEx.isAprovado() == false
-        Ctrl-->>Aluno: resEx (reprovado)
+        p-->>-Ctrl: percentual
+        Ctrl->>+Repo: salvarUsuario(alunoLogado)
+        Repo-->>-Ctrl: void
+        Ctrl-->>Aluno: resEx (aprovado) e percentual
+    else E3 - solução reprovada
+        Ctrl-->>Aluno: resEx (feedback)
     end
     deactivate Ctrl

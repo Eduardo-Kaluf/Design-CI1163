@@ -1,0 +1,66 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+    noteBkgColor: "#ffffff"
+    noteBorderColor: "#000000"
+    noteTextColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% DSS 2/3 - Realizar Aula Interativa: atividades práticas e conclusão (passos 6 a 9, E1, E3 e A4)
+sequenceDiagram
+    actor Aluno as :Aluno
+    participant Sistema as :Sistema
+    actor Compilador as :Compilador Integrado
+
+    note over Aluno,Sistema: aula selecionada (DSS de acesso à aula)
+
+    loop enquanto realiza atividades práticas
+        alt Passo 6 - executar código
+            Aluno->>+Sistema: executarCodigo(codigo, linguagem)
+            Sistema->>+Compilador: compilarEExecutar(codigo, linguagem)
+            Compilador-->>-Sistema: resultadoExecucao
+            alt execução bem-sucedida
+                Sistema-->>Aluno: saída da execução do código
+            else E1 - erro na execução de código
+                Sistema-->>Aluno: mensagem de erro de execução
+            end
+            deactivate Sistema
+        else Passo 7 - resolver exercício
+            Aluno->>+Sistema: resolverExercicio(idExercicio, codigoSolucao, linguagem)
+            Sistema->>+Compilador: validarSolucao(ex, codigoSolucao, linguagem)
+            Compilador-->>-Sistema: resultadoExercicio
+            alt solução aprovada
+                Sistema-->>Aluno: feedback do exercício e progresso atualizado
+            else E3 - solução reprovada
+                Sistema-->>Aluno: feedback com os erros da solução
+            end
+            deactivate Sistema
+        end
+    end
+
+    Aluno->>+Sistema: concluirAula()
+    alt A4 - progresso do aluno = 100%
+        Sistema-->>Aluno: aula concluída (100%) e oferta de emissão de certificado
+    else progresso inferior a 100%
+        Sistema-->>Aluno: aula marcada como concluída e progresso atualizado
+    end
+    deactivate Sistema
