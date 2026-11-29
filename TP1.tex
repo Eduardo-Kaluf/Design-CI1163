@@ -920,4 +920,19 @@
     \item \textbf{Baixo Acoplamento e Polimorfismo (Low Coupling / Polymorphism):} A consulta de cursos e a execução/validação de códigos são desacopladas por meio das interfaces \texttt{IRepositorioDados} e \texttt{ICompiladorIntegrado}, permitindo que \texttt{AulaController} interaja com o compilador integrado (RN04) sem depender de detalhes de infraestrutura ou persistência.
   \end{itemize} 
 
+  % ===========================================================================
+  \clearpage
+  \section{Projeto do Caso de Uso: Gerenciar Conteúdo do Curso}\label{sec:projeto-gerenciar-conteudo}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Diagrama de Sequência do Sistema (DSS)}
+
+  % Fonte editável: diagramas/gerenciar-conteudo/gerenciar-conteudo-dss.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-dss.pdf}
+    \caption{DSS do caso de uso Gerenciar Conteúdo do Curso.}
+    \label{fig:gerenciar-conteudo-dss}
+  \end{figure}
+
 \end{document}

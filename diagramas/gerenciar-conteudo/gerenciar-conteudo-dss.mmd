@@ -1,0 +1,60 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+sequenceDiagram
+    %% DSS - Caso de uso: Gerenciar Conteúdo do Curso
+    actor P as :Professor
+    participant S as :Sistema
+
+    P->>S: acessarPainelCurso(idCurso)
+    S-->>P: estrutura do curso (módulos, aulas, exercícios e materiais)
+
+    loop enquanto gerencia o conteúdo
+        alt fluxo principal - editar conteúdo
+            P->>S: selecionarConteudo(idConteudo, tipo)
+            S-->>P: dados atuais do conteúdo
+            P->>S: editarConteudo(idConteudo, tipo, novosDados)
+            alt conteúdo válido (RN02)
+                S-->>P: conteúdo atualizado e disponível aos alunos
+            else E1 - conteúdo inadequado ou não relacionado
+                S-->>P: erro de validação, ação bloqueada
+            end
+        else A1 - remover conteúdo
+            P->>S: removerConteudo(idConteudo, tipo)
+            S-->>P: solicitação de confirmação
+            P->>S: confirmarRemocao()
+            S-->>P: conteúdo removido, progresso dos alunos preservado (RN03)
+        else A2 - adicionar novo conteúdo
+            opt novo módulo
+                P->>S: criarModulo(titulo, descricao)
+                S-->>P: módulo criado
+            end
+            P->>S: adicionarConteudo(idModulo, tipo, dados)
+            alt conteúdo válido (RN02)
+                S-->>P: conteúdo adicionado e disponível aos alunos
+            else E1 - conteúdo inadequado ou não relacionado
+                S-->>P: erro de validação, ação bloqueada
+            end
+        end
+    end
