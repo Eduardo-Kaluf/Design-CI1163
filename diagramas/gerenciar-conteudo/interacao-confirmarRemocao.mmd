@@ -46,7 +46,7 @@ sequenceDiagram
         ctrl->>+repo: alunos = listarUsuarios()
         repo-->>-ctrl: alunos
         loop para cada aluno a de alunos
-            ctrl->>+a: p = getProgresso(idCurso)
+            ctrl->>+a: p = getProgresso(cursoAtual)
             a-->>-ctrl: p
             opt p != null
                 ctrl->>+p: removerReferencia(conteudoAtual, totalItens)

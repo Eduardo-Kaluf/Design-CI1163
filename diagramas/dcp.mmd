@@ -1,0 +1,299 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    secondaryColor: "#ffffff"
+    tertiaryColor: "#ffffff"
+  themeCSS: ".node rect, .node path, .relation { stroke-width: 1px !important; }"
+---
+%% Diagrama de Classes de Projeto (global): todas as classes e métodos usados nos diagramas de interação
+classDiagram
+    direction TB
+
+    %% ------------------------------------------------ controladores
+    class AuthController {
+        -servicoAutenticacao : IServicoAutenticacao
+        -emailInformado : String
+        -usuarioLogado : Aluno
+        +informarEmail(email: String) void
+        +informarSenha(senha: String) void
+        +informarEmailLogin(email: String) void
+        +autenticar(senha: String) Aluno
+        -guardarEmail(email: String) void
+        -descartarEmail() void
+        -iniciarSessao(usuario: Aluno) void
+    }
+    class CursoController {
+        -repositorio : IRepositorioDados
+        -validador : ValidadorConteudo
+        -alunoLogado : Aluno
+        -cursoAtual : Curso
+        -conteudoAtual : Conteudo
+        +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
+        +finalizarCriacaoSemConteudo() String
+        +acessarPainelCurso(idCurso: int) List~Modulo~
+        +selecionarConteudo(idConteudo: int, tipo: String) Conteudo
+        +editarConteudo(idConteudo: int, tipo: String, novosDados: Dados) void
+        +removerConteudo(idConteudo: int, tipo: String) void
+        +confirmarRemocao() void
+        +criarModulo(titulo: String, descricao: String) Modulo
+        +adicionarConteudo(idModulo: int, tipo: String, dados: Dados) Conteudo
+        -validarDados(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) boolean
+        -verificarCriador(a: Aluno, c: Curso) boolean
+    }
+    class AulaController {
+        -repositorio : IRepositorioDados
+        -compilador : ICompiladorIntegrado
+        -alunoLogado : Aluno
+        -cursoAtual : Curso
+        -aulaAtual : Aula
+        -velocidadeVideo : float
+        +listarCursos() List~Curso~
+        +selecionarCurso(idCurso: int) List~Modulo~
+        +selecionarAula(idAula: int) Aula
+        +executarCodigo(codigo: String, linguagem: String) ResultadoExecucao
+        +resolverExercicio(idExercicio: int, codigoSolucao: String) ResultadoExercicio
+        +favoritarAula() Favorito
+        +criarAnotacao(conteudo: String, timestampMaterial: Time) Anotacao
+        +ajustarVelocidadeVideo(velocidade: float) void
+        +concluirAula() StatusConclusao
+        -setVelocidadeVideo(velocidade: float) void
+    }
+    class CertificadoController {
+        -repositorio : IRepositorioDados
+        -alunoLogado : Aluno
+        -progressoAtual : Progresso
+        -certificadoAtual : Certificado
+        +acessarPainelCurso(idCurso: int) Progresso
+        +emitirCertificado() Certificado
+        +baixarCertificado() Arquivo
+        +compartilharCertificado() String
+    }
+
+    %% ------------------------------------------------ serviços e repositório
+    class IServicoAutenticacao {
+        <<interface>>
+        +validarEmail(email: String) boolean
+        +validarSenha(senha: String) boolean
+        +salvarCredenciais(email: String, senha: String) Aluno
+        +login(email: String, senha: String) Aluno
+    }
+    class IRepositorioDados {
+        <<interface>>
+        +listarCursos() List~Curso~
+        +buscarCursoPorId(idCurso: int) Curso
+        +salvarCurso(c: Curso) void
+        +listarUsuarios() List~Aluno~
+        +salvarUsuario(a: Aluno) void
+    }
+    class ICompiladorIntegrado {
+        <<interface>>
+        +compilarEExecutar(codigo: String, linguagem: String) ResultadoExecucao
+        +validarSolucao(ex: Exercicio, codigoSolucao: String) ResultadoExercicio
+    }
+    class ValidadorConteudo {
+        +validar(dados: Dados) boolean
+    }
+    class ResultadoExecucao {
+        -sucesso : boolean
+        -saida : String
+        -mensagemErro : String
+        +isSucesso() boolean
+        +getSaida() String
+        +getMensagemErro() String
+    }
+    class ResultadoExercicio {
+        -aprovado : boolean
+        -feedback : String
+        +isAprovado() boolean
+        +getFeedback() String
+    }
+    class StatusConclusao {
+        -aulaConcluida : boolean
+        -cursoConcluido : boolean
+        -percentualConcluido : float
+        +StatusConclusao(aulaConcluida: boolean, cursoConcluido: boolean, percentualConcluido: float)
+    }
+    class Dados {
+        <<dataType>>
+    }
+
+    %% ------------------------------------------------ domínio
+    class Usuario {
+        <<abstract>>
+        #idDoUsuario : int
+        +nome : String
+        #email : String
+        -senha : String
+        -dataCadastro : Date
+        +getNome() String
+    }
+    class Aluno {
+        -idade : int
+        +obterOuCriarProgresso(c: Curso) Progresso
+        +getProgresso(c: Curso) Progresso
+        +adicionarFavorito(aula: Aula) Favorito
+        +adicionarAnotacao(aula: Aula, conteudo: String, timestampMaterial: Time) Anotacao
+        +adicionarCertificado(cert: Certificado) void
+        +ativarPerfilProfessor() Professor
+    }
+    class Professor {
+        +especialidade : String
+        +biografiaProfissional : String
+        +Professor()
+        +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
+        +adicionarCursoCoordenado(c: Curso) void
+    }
+    class Curso {
+        #idCurso : int
+        +titulo : String
+        +descricao : String
+        +linguagensUtilizadas : String[]
+        +nivelDificuldade : int
+        +dataCriacao : Date
+        +prazoExpiracao : Date
+        +vazio : boolean
+        +Curso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int)
+        +calcularPrazoExpiracao(dias: int) Date
+        +estaVazio() boolean
+        +marcarComoNaoVazio() void
+        +getTitulo() String
+        +getModulos() List~Modulo~
+        +buscarAula(idAula: int) Aula
+        +buscarModulo(idModulo: int) Modulo
+        +buscarModuloDe(x: Conteudo) Modulo
+        +buscarConteudo(idConteudo: int, tipo: String) Conteudo
+        +criarModulo(titulo: String, descricao: String) Modulo
+        +adicionarModulo(m: Modulo) void
+        +removerConteudo(x: Conteudo) void
+        +getTotalItensAvaliaveis() int
+        +calcularCargaHoraria() Time
+    }
+    class Modulo {
+        #idModulo : int
+        +titulo : String
+        +ordemNoCurso : int
+        +descricao : String
+        +Modulo(titulo: String, descricao: String, ordemNoCurso: int)
+        +buscarAula(idAula: int) Aula
+        +buscarExercicio(idExercicio: int) Exercicio
+        +criarConteudo(tipo: String, dados: Dados) Conteudo
+        +adicionarConteudo(x: Conteudo) void
+        +remover(x: Conteudo) void
+        +calcularDuracao() Time
+    }
+    class Conteudo {
+        <<interface>>
+        +atualizar(dados: Dados) void
+    }
+    class Aula {
+        #idAula : int
+        +titulo : String
+        +videoURL : String
+        +duracao : Time
+        +transcricao : String
+        +resumo : String
+        -disponivel : boolean
+        +isDisponivel() boolean
+        +atualizar(dados: Dados) void
+    }
+    class Exercicio {
+        #idExercicio : int
+        +enunciado : String
+        +codigoApoio : Arquivo
+        +dificuldade : int
+        +atualizar(dados: Dados) void
+    }
+    class MaterialDeApoio {
+        #idMaterial : int
+        +nomeArquivo : String
+        +urlDownload : String
+        +tipoArquivo : String
+        +atualizar(dados: Dados) void
+    }
+    class Progresso {
+        +aulasConcluidas : int
+        +exerciciosResolvidos : int
+        +percentualConcluido : float
+        +registrarAcessoAula(aula: Aula) void
+        +aulaFoiAcessada(aula: Aula) boolean
+        +registrarAulaConcluida(aula: Aula) float
+        +registrarExercicioResolvido(ex: Exercicio) float
+        +recalcularPercentual() float
+        +estaCompleto() boolean
+        +listarPendencias() List~String~
+        +emitirCertificado() Certificado
+        +removerReferencia(x: Conteudo, totalItens: int) void
+    }
+    class Anotacao {
+        #idAnotacao : int
+        +conteudo : String
+        +timestampMaterial : Time
+        +dataCriacao : Date
+        +Anotacao(aula: Aula, conteudo: String, timestampMaterial: Time, dataCriacao: Date)
+    }
+    class Favorito {
+        #idFavorito : int
+        +dataDeAdicao : Date
+        +Favorito(aula: Aula, dataDeAdicao: Date)
+    }
+    class Certificado {
+        -tokenValidacao : String
+        +dataEmissao : Date
+        +cargaHoraria : Time
+        +Certificado(aluno: Aluno, curso: Curso, cargaHoraria: Time)
+        -gerarTokenValidacao() String
+        +gerarPDF() Arquivo
+        +gerarLinkValidacao() String
+    }
+
+    %% ------------------------------------------------ relacionamentos
+    AuthController --> "1 servicoAutenticacao" IServicoAutenticacao
+    AuthController --> "0..1 usuarioLogado" Aluno
+    CursoController --> "1 repositorio" IRepositorioDados
+    CursoController --> "1 validador" ValidadorConteudo
+    CursoController --> "1 alunoLogado" Aluno
+    CursoController --> "0..1 cursoAtual" Curso
+    CursoController --> "0..1 conteudoAtual" Conteudo
+    AulaController --> "1 repositorio" IRepositorioDados
+    AulaController --> "1 compilador" ICompiladorIntegrado
+    AulaController --> "1 alunoLogado" Aluno
+    AulaController --> "0..1 cursoAtual" Curso
+    AulaController --> "0..1 aulaAtual" Aula
+    AulaController ..> StatusConclusao : «create»
+    CertificadoController --> "1 repositorio" IRepositorioDados
+    CertificadoController --> "1 alunoLogado" Aluno
+    CertificadoController --> "0..1 progressoAtual" Progresso
+    CertificadoController --> "0..1 certificadoAtual" Certificado
+    ICompiladorIntegrado ..> ResultadoExecucao
+    ICompiladorIntegrado ..> ResultadoExercicio
+    ValidadorConteudo ..> Dados
+    Conteudo ..> Dados
+    IRepositorioDados --> "0..* cursos" Curso
+    IRepositorioDados --> "0..* usuarios" Aluno
+
+    Usuario <|-- Aluno
+    Aluno --> "0..1 perfilProfessor" Professor
+    Aluno ..> Professor : «create»
+    Professor --> "1..* cursosCoordenados" Curso
+    Professor ..> Curso : «create»
+    Aluno "1 aluno" -- "0..* progressos" Progresso
+    Aluno --> "0..* anotacoes" Anotacao
+    Aluno --> "0..* favoritos" Favorito
+    Aluno "1 aluno" -- "0..* certificados" Certificado
+    Progresso --> "1 curso" Curso
+    Progresso ..> Certificado : «create»
+    Certificado --> "1 curso" Curso
+    Anotacao --> "1 aula" Aula
+    Favorito --> "1 aula" Aula
+    Curso "1" *-- "0..* modulos" Modulo
+    Modulo "1" *-- "0..* aulas" Aula
+    Modulo "1" o-- "0..* exercicios" Exercicio
+    Modulo "1" o-- "0..* materiais" MaterialDeApoio
+    Conteudo <|.. Aula
+    Conteudo <|.. Exercicio
+    Conteudo <|.. MaterialDeApoio

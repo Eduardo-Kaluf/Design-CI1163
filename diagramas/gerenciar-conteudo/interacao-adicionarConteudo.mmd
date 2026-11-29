@@ -39,7 +39,7 @@ sequenceDiagram
         c-->>-ctrl: m
         ctrl->>+m: x = criarConteudo(tipo, dados)
         create participant x as x: Conteudo
-        m->>x: «create» Conteudo(dados)
+        m->>x: «create» Aula, Exercicio ou MaterialDeApoio (conforme tipo)
         m->>m: adicionarConteudo(x)
         m-->>-ctrl: x
         ctrl->>+c: marcarComoNaoVazio()

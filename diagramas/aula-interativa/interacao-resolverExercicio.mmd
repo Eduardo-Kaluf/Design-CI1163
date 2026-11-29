@@ -39,7 +39,7 @@ sequenceDiagram
 
     alt resEx.isAprovado() == true
         Ctrl->>+p: registrarExercicioResolvido(ex)
-        p->>p: recalcularPercentual(c)
+        p->>p: recalcularPercentual()
         p-->>-Ctrl: percentualConcluido
         Ctrl-->>Aluno: resEx (aprovado e percentualConcluido)
     else resEx.isAprovado() == false

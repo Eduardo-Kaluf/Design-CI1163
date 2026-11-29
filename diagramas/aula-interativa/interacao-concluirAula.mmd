@@ -36,10 +36,10 @@ sequenceDiagram
 
     alt acessada == true
         Ctrl->>+p: registrarAulaConcluida(aula)
-        p->>p: recalcularPercentual(c)
+        p->>p: recalcularPercentual()
         p-->>-Ctrl: percentualConcluido
 
-        Ctrl->>+p: estaCompleto(c)
+        Ctrl->>+p: estaCompleto()
         p-->>-Ctrl: completo
 
         Ctrl->>+status: <<create>> StatusConclusao(true, completo, percentualConcluido)

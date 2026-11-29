@@ -25,16 +25,16 @@ config:
 %% Diagrama de interação - operação de sistema: acessarPainelCurso(idCurso)
 sequenceDiagram
     actor A as :Aluno
-    participant ctrl as :ControladorCertificado
-    participant cat as :CatalogoCursos
+    participant ctrl as :CertificadoController
+    participant cat as :IRepositorioDados
     participant a as alunoLogado: Aluno
     participant p as p: Progresso
 
     A->>+ctrl: acessarPainelCurso(idCurso)
-    ctrl->>+cat: c = buscarCurso(idCurso)
+    ctrl->>+cat: c = buscarCursoPorId(idCurso)
     cat-->>-ctrl: c
-    ctrl->>+a: p = obterProgresso(c)
+    ctrl->>+a: p = getProgresso(c)
     a-->>-ctrl: p
-    ctrl->>+p: perc = calcularPercentual()
+    ctrl->>+p: perc = recalcularPercentual()
     p-->>-ctrl: perc
     ctrl-->>-A: dados de c e perc

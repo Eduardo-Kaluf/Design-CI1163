@@ -477,139 +477,129 @@
 
   % ===========================================================================
   \clearpage
-  \section{Projeto do Caso de Uso: Emitir Certificado de Conclusão}\label{sec:projeto-certificado}
+  \section{Realizar cadastro}\label{sec:projeto-cadastro}
 
-  % ---------------------------------------------------------------------------
   \subsection{Diagrama de Sequência do Sistema (DSS)}
 
-  % Fonte editável: diagramas/certificado/dss.mmd
+  % Fonte editável: diagramas/cadastro/dss.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.6\textwidth]{certificado-dss.pdf}
-    \caption{DSS do caso de uso Emitir Certificado de Conclusão.}
-    \label{fig:certificado-dss}
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{cadastro-dss.pdf}
+    \caption{DSS do caso de uso Realizar cadastro.}
+    \label{fig:cadastro-dss}
   \end{figure}
 
-  % ---------------------------------------------------------------------------
+  \clearpage
   \subsection{Contratos de Operação}
 
   \renewcommand{\arraystretch}{1.3}
-  \needspace{10\baselineskip}
-  \subsubsection{Contrato CO1: acessarPainelCurso}
+  \subsubsection{Contrato CO1: informarEmail}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passo 1). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado no sistema; existe um Curso
-    \textit{c} com o \texttt{idCurso} informado; existe uma instância
-    \textit{p} de Progresso associada a \textit{a} e a \textit{c}. \\ \hline
-    Pós-condições & Nenhuma. Trata-se de uma operação de consulta: o sistema
-    apenas exibe os dados de \textit{c} e o progresso de \textit{a}. \\ \hline
+    Operação & \texttt{informarEmail(email: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar cadastro (passo 1 e exceções E1 e E2). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada. \\ \hline
+    Pós-condições & Se o e-mail foi aceito, ele foi guardado para a etapa da senha.
+    Em E1 ou E2, o e-mail foi recusado e o visitante deve informá-lo novamente. \\ \hline
   \end{tabular}
 
-  \needspace{16\baselineskip}
-  \subsubsection{Contrato CO2: emitirCertificado}
+  \subsubsection{Contrato CO2: informarSenha}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{emitirCertificado()} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos
-    2 a 4, fluxo de exceção E1, RN01 e RN02); caso de uso Realizar Aula
-    Interativa (fluxo alternativo A4). \\ \hline
-    Pré-condições & A operação \texttt{acessarPainelCurso} foi executada: o
-    Curso \textit{c} e o Progresso \textit{p} do aluno \textit{a} estão
-    selecionados. \\ \hline
-    Pós-condições & Se \textit{p} indica 100\% de progresso, isto é, todas as
-    aulas de \textit{c} concluídas e todos os exercícios resolvidos com sucesso
-    (RN01):
-    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item uma instância \textit{cert} de Certificado foi criada;
-      \item \textit{cert} foi associada a \textit{a} (associação Conquista) e a
-      \textit{c};
-      \item \textit{cert}.dataEmissao recebeu a data atual;
-      \item \textit{cert}.cargaHoraria recebeu a soma das durações das aulas
-      de \textit{c};
-      \item \textit{cert}.tokenValidacao recebeu um código único e rastreável
-      (RN02).
-    \end{itemize}
-    Caso contrário (fluxo E1), nenhuma instância foi criada ou modificada. \\ \hline
-  \end{tabular}
-
-  \needspace{10\baselineskip}
-  \subsubsection{Contrato CO3: baixarCertificado}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{baixarCertificado()} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos
-    5 e 6). \\ \hline
-    Pré-condições & Uma instância \textit{cert} de Certificado foi criada pela
-    operação \texttt{emitirCertificado}. \\ \hline
-    Pós-condições & Nenhuma. O arquivo PDF é gerado a partir dos dados de
-    \textit{cert}, que não é alterada. \\ \hline
-  \end{tabular}
-
-  \needspace{10\baselineskip}
-  \subsubsection{Contrato CO4: compartilharCertificado}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{compartilharCertificado()} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (fluxo
-    alternativo A1). \\ \hline
-    Pré-condições & Uma instância \textit{cert} de Certificado foi criada pela
-    operação \texttt{emitirCertificado}. \\ \hline
-    Pós-condições & Nenhuma. O link público de validação é derivado de
-    \textit{cert}.tokenValidacao, que não é alterado. \\ \hline
+    Operação & \texttt{informarSenha(senha: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar cadastro (passos 2 a 4, exceção E3 e RN01). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada e já informou um e-mail aceito por \texttt{informarEmail}. \\ \hline
+    Pós-condições & Se a senha atende à RN01 (mais de 8 caracteres, com pelo menos
+    uma letra, um número e um símbolo), uma conta foi criada, o Serviço de
+    Autenticação salvou as credenciais e o visitante foi encaminhado para o login.
+    Em E3, o cadastro ficou pendente, o e-mail aceito foi mantido e o visitante
+    deve informar a senha novamente. \\ \hline
   \end{tabular}
   \renewcommand{\arraystretch}{1}
 
-  % ---------------------------------------------------------------------------
+  \clearpage
   \subsection{Diagramas de Interação}
 
-  \subsubsection{acessarPainelCurso}
-  % Fonte editável: diagramas/certificado/interacao-acessarPainelCurso.mmd
+  \subsubsection{informarEmail}
+  % Fonte editável: diagramas/cadastro/interacao-informarEmail.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{certificado-interacao-acessarPainelCurso.pdf}
-    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso}.}
-    \label{fig:certificado-int-acessar}
+    \includegraphics[width=0.83\textwidth]{cadastro-interacao-informarEmail.pdf}
+    \caption{Diagrama de interação da operação \texttt{informarEmail}.}
+    \label{fig:cadastro-int-email}
   \end{figure}
 
-  \begin{landscape}
-  \subsubsection{emitirCertificado}
-  % Fonte editável: diagramas/certificado/interacao-emitirCertificado.mmd
+  \subsubsection{informarSenha}
+  % Fonte editável: diagramas/cadastro/interacao-informarSenha.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{certificado-interacao-emitirCertificado.pdf}
-    \caption{Diagrama de interação da operação \texttt{emitirCertificado}.}
-    \label{fig:certificado-int-emitir}
-  \end{figure}
-  \end{landscape}
-
-  \subsubsection{baixarCertificado}
-  % Fonte editável: diagramas/certificado/interacao-baixarCertificado.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{certificado-interacao-baixarCertificado.pdf}
-    \caption{Diagrama de interação da operação \texttt{baixarCertificado}.}
-    \label{fig:certificado-int-baixar}
+    \includegraphics[width=0.83\textwidth]{cadastro-interacao-informarSenha.pdf}
+    \caption{Diagrama de interação da operação \texttt{informarSenha}.}
+    \label{fig:cadastro-int-senha}
   \end{figure}
 
-  \subsubsection{compartilharCertificado}
-  % Fonte editável: diagramas/certificado/interacao-compartilharCertificado.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.75\textwidth]{certificado-interacao-compartilharCertificado.pdf}
-    \caption{Diagrama de interação da operação \texttt{compartilharCertificado}.}
-    \label{fig:certificado-int-compartilhar}
-  \end{figure}
-  
   % ===========================================================================
   \clearpage
-  \section{Projeto do Caso de Uso: Criação de Curso}\label{sec:projeto-curso}
+  \section{Realizar login}\label{sec:projeto-login}
+
+  \subsection{Diagrama de Sequência do Sistema (DSS)}
+
+  % Fonte editável: diagramas/login/dss.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{login-dss.pdf}
+    \caption{DSS do caso de uso Realizar login.}
+    \label{fig:login-dss}
+  \end{figure}
+
+  \clearpage
+  \subsection{Contratos de Operação}
+
+  \renewcommand{\arraystretch}{1.3}
+  \subsubsection{Contrato CO3: informarEmailLogin}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{informarEmailLogin(email: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar login (passo 1 e retorno de E1). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada. \\ \hline
+    Pós-condições & O e-mail informado foi guardado para a validação das
+    credenciais e o sistema solicitou a senha. \\ \hline
+  \end{tabular}
+
+  \subsubsection{Contrato CO4: autenticar}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{autenticar(senha: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar login (passos 2 a 4 e exceções E1 e E2). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada e há um e-mail
+    guardado pela operação \texttt{informarEmailLogin}. \\ \hline
+    Pós-condições & Se as credenciais forem válidas, uma sessão foi iniciada para
+    o usuário cadastrado e ele foi encaminhado para o menu principal.
+    Em E1, o e-mail informado foi descartado e o sistema solicitou o e-mail novamente.
+    Em E2, o e-mail informado foi mantido e o sistema solicitou a senha novamente.
+    Nos dois casos de erro, o visitante permaneceu sem sessão autenticada. \\ \hline
+  \end{tabular}
+  \renewcommand{\arraystretch}{1}
+
+  \clearpage
+  \subsection{Diagramas de Interação}
+
+  % Fonte editável: diagramas/login/interacao-login.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth,height=0.82\textheight,keepaspectratio]{login-interacao-login.pdf}
+    \caption{Diagrama de interação do caso de uso Realizar login.}
+    \label{fig:login-interacao}
+  \end{figure}
+
+  % ===========================================================================
+  \clearpage
+  \section{Criação de Curso}\label{sec:projeto-curso}
 
   % ---------------------------------------------------------------------------
   \subsection{Diagrama de Sequência do Sistema (DSS)}
 
-  % Fonte editável: diagramas/curso-dss.mmd
+  % Fonte editável: diagramas/criacao-curso/curso-dss.mmd
   \begin{figure}[H]
     \centering
     \includegraphics[width=0.75\textwidth]{curso-dss.pdf}
@@ -632,7 +622,7 @@
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
       \item caso \textit{a}.perfilProfessor fosse nulo, uma instância \textit{p} de Professor foi criada e associada a \textit{a};
       \item uma instância \textit{c} de Curso foi criada;
-      \item \textit{c} foi associada a \textit{p} (associação \texttt{cursosCoordenados}) e adicionada ao CatalogoCursos;
+      \item \textit{c} foi associada a \textit{p} (associação \texttt{cursosCoordenados}) e armazenada no repositório de dados (\texttt{IRepositorioDados});
       \item \textit{c}.titulo recebeu \texttt{titulo};
       \item \textit{c}.descricao recebeu \texttt{descricao};
       \item \textit{c}.linguagensUtilizadas recebeu \texttt{linguagens};
@@ -659,7 +649,7 @@
 
   \begin{landscape}
   \subsubsection{criarCurso}
-  % Fonte editável: diagramas/curso-interacao-criarCurso.mmd
+  % Fonte editável: diagramas/criacao-curso/curso-interacao-criarCurso.mmd
   \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{curso-interacao-criarCurso.pdf}
@@ -669,7 +659,7 @@
   \end{landscape}
 
   \subsubsection{finalizarCriacaoSemConteudo}
-  % Fonte editável: diagramas/curso-interacao-finalizarCriacaoSemConteudo.mmd
+  % Fonte editável: diagramas/criacao-curso/curso-interacao-finalizarCriacaoSemConteudo.mmd
   \begin{figure}[H]
     \centering
     \includegraphics[width=0.8\textwidth]{curso-interacao-finalizarCriacaoSemConteudo.pdf}
@@ -677,20 +667,196 @@
     \label{fig:curso-int-finalizar}
   \end{figure}
 
+  % ===========================================================================
+  \clearpage
+  \section{Gerenciar Conteúdo do Curso}\label{sec:projeto-gerenciar-conteudo}
+
   % ---------------------------------------------------------------------------
-  \subsection{Justificativa dos Padrões GRASP}
+  \subsection{Diagrama de Sequência do Sistema (DSS)}
 
-  \begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=2pt]
-    \item \textbf{Controlador (Controller):} A classe \texttt{ControladorCurso} atua como controlador de caso de uso (\textit{use-case controller}), centralizando o recebimento das operações de sistema (\texttt{criarCurso} e \texttt{finalizarCriacaoSemConteudo}) e coordenando o fluxo de validação e delegação sem acoplar a interface gráfica às regras de domínio.
-    \item \textbf{Criador (Creator):} A classe \texttt{Aluno} recebeu a responsabilidade de instanciar \texttt{Professor} (\texttt{ativarPerfilProfessor}) por agregar diretamente esse perfil (\texttt{0..1}) e deter o contexto da sessão autenticada. De forma análoga, \texttt{Professor} instancia \texttt{Curso} (\texttt{criarCurso}), pois registra e coordena os cursos criados (\texttt{1..*}) e recebe os parâmetros necessários para sua inicialização.
-    \item \textbf{Especialista na Informação (Information Expert):} A classe \texttt{Curso} concentra as operações \texttt{calcularPrazoExpiracao}, \texttt{estaVazio} e \texttt{estaExpirado}, pois detém os atributos temporais (\texttt{dataCriacao} e \texttt{prazoExpiracao}) e a composição de módulos necessária para verificar a regra de negócio RN01.
-    \item \textbf{Baixo Acoplamento (Low Coupling):} O armazenamento e a consulta global dos cursos criados são delegados ao \texttt{CatalogoCursos}, evitando que \texttt{Professor} ou \texttt{ControladorCurso} dependam diretamente de estruturas de persistência compartilhadas com os demais casos de uso do sistema.
-  \end{itemize}
+  % Fonte editável: diagramas/gerenciar-conteudo/gerenciar-conteudo-dss.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-dss.pdf}
+    \caption{DSS do caso de uso Gerenciar Conteúdo do Curso.}
+    \label{fig:gerenciar-conteudo-dss}
+  \end{figure}
 
+  % ---------------------------------------------------------------------------
+  \subsection{Contratos de Operação}
+
+  \renewcommand{\arraystretch}{1.3}
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO7: acessarPainelCurso}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passo 1 e RN01). \\ \hline
+    Pré-condições & O usuário \textit{a} está logado no sistema; existe um Curso \textit{c} com o \texttt{idCurso} informado; \textit{c} está associado ao Professor de \textit{a} (associação \texttt{cursosCoordenados}), isto é, \textit{a} é o criador de \textit{c} (RN01). \\ \hline
+    Pós-condições & O curso \textit{c} torna-se o curso selecionado na sessão atual (\texttt{cursoAtual}). Nenhuma instância de domínio é criada ou modificada: o sistema apenas exibe os módulos e os conteúdos de \textit{c}. \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO8: selecionarConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{selecionarConteudo(idConteudo: int, tipo: String)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passo 2). \\ \hline
+    Pré-condições & A operação \texttt{acessarPainelCurso} foi executada e o curso \textit{c} está selecionado; existe um conteúdo \textit{x} do tipo informado (Aula, Exercício ou Material de Apoio) em algum Módulo de \textit{c}, com o \texttt{idConteudo} informado. \\ \hline
+    Pós-condições & O conteúdo \textit{x} torna-se o conteúdo selecionado na sessão atual (\texttt{conteudoAtual}). Nenhuma instância persistente de domínio é criada ou modificada: o sistema apenas exibe os dados atuais de \textit{x}. \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO9: editarConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{editarConteudo(idConteudo: int, tipo: String, novosDados: Dados)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passos 3 a 5, fluxo de exceção E1, RN01, RN02 e RN03). \\ \hline
+    Pré-condições & O conteúdo \textit{x} está selecionado (\texttt{conteudoAtual}) em um curso \textit{c} criado pelo usuário logado (RN01). \\ \hline
+    Pós-condições &
+    Se \texttt{novosDados} for aprovado pela validação automática (RN02):
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item os atributos editados de \textit{x} receberam os valores de \texttt{novosDados};
+      \item \textit{x} permanece disponível aos alunos;
+      \item nenhuma instância de Progresso foi alterada (RN03).
+    \end{itemize}
+    Caso contrário (fluxo E1), nenhuma instância foi criada ou modificada e a ação é bloqueada. \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO10: removerConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{removerConteudo(idConteudo: int, tipo: String)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A1, passos A1.1 e A1.2). \\ \hline
+    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); existe um conteúdo \textit{x} do tipo informado em algum Módulo de \textit{c}, com o \texttt{idConteudo} informado. \\ \hline
+    Pós-condições & O conteúdo \textit{x} torna-se o conteúdo selecionado (\texttt{conteudoAtual}), aguardando confirmação. Nenhuma instância de domínio é criada, removida ou modificada: o sistema apenas solicita a confirmação ao professor. \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO11: confirmarRemocao}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{confirmarRemocao()} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A1, passos A1.3 e A1.4, RN03). \\ \hline
+    Pré-condições & A operação \texttt{removerConteudo} foi executada: o conteúdo \textit{x} está selecionado (\texttt{conteudoAtual}) e aguarda confirmação. \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item \textit{x} foi removido do Módulo \textit{m} que o continha (associação desfeita e instância destruída);
+      \item se \textit{x} é uma Aula ou um Exercício, a referência a \textit{x} foi retirada de cada Progresso \textit{p} associado a \textit{c} que a possuía, e \textit{p}.percentualConcluido foi recalculado sobre o novo total de itens do curso (RN03);
+      \item as demais aulas e exercícios concluídos pelos alunos permaneceram registrados em \textit{p} (RN03).
+    \end{itemize} \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO12: criarModulo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{criarModulo(titulo: String, descricao: String)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A2, passo A2.1, RN01 e RN02). \\ \hline
+    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); \texttt{titulo} foi aprovado pela validação automática (RN02). \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item uma instância \textit{m} de Módulo foi criada;
+      \item \textit{m} foi associada a \textit{c} (associação \texttt{Compõe});
+      \item \textit{m}.titulo recebeu \texttt{titulo};
+      \item \textit{m}.descricao recebeu \texttt{descricao};
+      \item \textit{m}.ordemNoCurso recebeu a posição seguinte à do último módulo de \textit{c}.
+    \end{itemize} \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO13: adicionarConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{adicionarConteudo(idModulo: int, tipo: String, dados: Dados)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A2, passos A2.2 e A2.3, fluxo de exceção E1, RN01, RN02 e RN03). \\ \hline
+    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); existe um Módulo \textit{m} de \textit{c} com o \texttt{idModulo} informado. \\ \hline
+    Pós-condições &
+    Se \texttt{dados} for aprovado pela validação automática (RN02):
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item uma instância \textit{x} do tipo informado (Aula, Exercício ou Material de Apoio) foi criada;
+      \item \textit{x} foi associada a \textit{m};
+      \item os atributos de \textit{x} receberam os valores de \texttt{dados};
+      \item \textit{x} está disponível aos alunos;
+      \item se \textit{c}.vazio era \texttt{true}, \textit{c}.vazio recebeu \texttt{false};
+      \item nenhuma instância de Progresso foi alterada (RN03).
+    \end{itemize}
+    Caso contrário (fluxo E1), nenhuma instância foi criada e a ação é bloqueada. \\ \hline
+  \end{tabular}
+  \renewcommand{\arraystretch}{1}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Diagramas de Interação}
+
+  \subsubsection{acessarPainelCurso}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-acessarPainelCurso.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-acessarPainelCurso.pdf}
+    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso} (Gerenciar Conteúdo do Curso).}
+    \label{fig:gerenciar-int-acessar}
+  \end{figure}
+
+  \subsubsection{selecionarConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-selecionarConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-selecionarConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{selecionarConteudo}.}
+    \label{fig:gerenciar-int-selecionar}
+  \end{figure}
+
+  \subsubsection{editarConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-editarConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-editarConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{editarConteudo}.}
+    \label{fig:gerenciar-int-editar}
+  \end{figure}
+
+  \subsubsection{removerConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-removerConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-removerConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{removerConteudo}.}
+    \label{fig:gerenciar-int-remover}
+  \end{figure}
+
+  \begin{landscape}
+  \subsubsection{confirmarRemocao}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-confirmarRemocao.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-confirmarRemocao.pdf}
+    \caption{Diagrama de interação da operação \texttt{confirmarRemocao}.}
+    \label{fig:gerenciar-int-confirmar}
+  \end{figure}
+  \end{landscape}
+
+  \subsubsection{criarModulo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-criarModulo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-criarModulo.pdf}
+    \caption{Diagrama de interação da operação \texttt{criarModulo}.}
+    \label{fig:gerenciar-int-modulo}
+  \end{figure}
+
+  \subsubsection{adicionarConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-adicionarConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-adicionarConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{adicionarConteudo}.}
+    \label{fig:gerenciar-int-adicionar}
+  \end{figure}
 
   % ===========================================================================
   \clearpage
-  \section{Projeto do Caso de Uso: Realizar Aula Interativa}\label{sec:projeto-aula-interativa}
+  \section{Realizar Aula Interativa}\label{sec:projeto-aula-interativa}
 
   % ---------------------------------------------------------------------------
   \subsection{Diagrama de Sequência do Sistema (DSS)}
@@ -708,7 +874,7 @@
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO7: listarCursos}
+  \subsubsection{Contrato CO14: listarCursos}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{listarCursos()} \\ \hline
@@ -718,7 +884,7 @@
   \end{tabular}
 
   \needspace{12\baselineskip}
-  \subsubsection{Contrato CO8: selecionarCurso}
+  \subsubsection{Contrato CO15: selecionarCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarCurso(idCurso: int)} \\ \hline
@@ -728,7 +894,7 @@
   \end{tabular}
 
   \needspace{13\baselineskip}
-  \subsubsection{Contrato CO9: selecionarAula}
+  \subsubsection{Contrato CO16: selecionarAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarAula(idAula: int)} \\ \hline
@@ -738,7 +904,7 @@
   \end{tabular}
 
   \needspace{11\baselineskip}
-  \subsubsection{Contrato CO10: executarCodigo}
+  \subsubsection{Contrato CO17: executarCodigo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{executarCodigo(codigo: String, linguagem: String)} \\ \hline
@@ -748,7 +914,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO11: resolverExercicio}
+  \subsubsection{Contrato CO18: resolverExercicio}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{resolverExercicio(idExercicio: int, codigoSolucao: String)} \\ \hline
@@ -764,7 +930,7 @@
   \end{tabular}
 
   \needspace{13\baselineskip}
-  \subsubsection{Contrato CO12: favoritarAula}
+  \subsubsection{Contrato CO19: favoritarAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{favoritarAula()} \\ \hline
@@ -779,7 +945,7 @@
   \end{tabular}
 
   \needspace{15\baselineskip}
-  \subsubsection{Contrato CO13: criarAnotacao}
+  \subsubsection{Contrato CO20: criarAnotacao}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{criarAnotacao(conteudo: String, timestampMaterial: LocalTime)} \\ \hline
@@ -796,7 +962,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO14: ajustarVelocidadeVideo}
+  \subsubsection{Contrato CO21: ajustarVelocidadeVideo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{ajustarVelocidadeVideo(velocidade: float)} \\ \hline
@@ -806,7 +972,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO15: concluirAula}
+  \subsubsection{Contrato CO22: concluirAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{concluirAula()} \\ \hline
@@ -910,142 +1076,19 @@
     \label{fig:aula-int-concluir}
   \end{figure}
 
-  % ---------------------------------------------------------------------------
-  \subsection{Justificativa dos Padrões GRASP}
-
-  \begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=2pt]
-    \item \textbf{Controlador (Controller):} A classe \texttt{AulaController} atua como controlador de caso de uso (\textit{use-case controller}), centralizando o recebimento das operações de sistema de realização da aula interativa e coordenando o estado da sessão atual (\texttt{cursoAtual}, \texttt{aulaAtual} e \texttt{velocidadeVideo}) sem acoplar a interface CLI às regras de negócio.
-    \item \textbf{Criador (Creator):} A classe \texttt{Aluno} recebeu a responsabilidade de instanciar \texttt{Favorito} (\texttt{adicionarFavorito}), \texttt{Anotacao} (\texttt{adicionarAnotacao}) e \texttt{Progresso} (\texttt{obterOuCriarProgresso}), pois agrega diretamente essas entidades no modelo conceitual e detém o contexto do aluno autenticado.
-    \item \textbf{Especialista na Informação (Information Expert):} A classe \texttt{Progresso} concentra o controle de aulas acessadas (\texttt{registrarAcessoAula} e \texttt{aulaFoiAcessada}), a atualização automática de conclusões (\texttt{registrarAulaConcluida} e \texttt{registrarExercicioResolvido}) e o cálculo de conclusão do curso (\texttt{recalcularPercentual} e \texttt{estaCompleto}), pois detém os contadores e históricos necessários para cumprir as regras RN01 e RN02. De forma complementar, \texttt{Curso} e \texttt{Modulo} localizam suas respectivas aulas e exercícios por meio de \texttt{buscarAula} e \texttt{buscarExercicio}.
-    \item \textbf{Baixo Acoplamento e Polimorfismo (Low Coupling / Polymorphism):} A consulta de cursos e a execução/validação de códigos são desacopladas por meio das interfaces \texttt{IRepositorioDados} e \texttt{ICompiladorIntegrado}, permitindo que \texttt{AulaController} interaja com o compilador integrado (RN04) sem depender de detalhes de infraestrutura ou persistência.
-  \end{itemize} 
-
   % ===========================================================================
   \clearpage
-  \section{Projeto do Caso de Uso: Realizar cadastro}\label{sec:projeto-cadastro}
-
-  \subsection{Diagrama de Sequência do Sistema (DSS)}
-
-  % Fonte editável: diagramas/cadastro/dss.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{cadastro-dss.pdf}
-    \caption{DSS do caso de uso Realizar cadastro.}
-    \label{fig:cadastro-dss}
-  \end{figure}
-
-  \clearpage
-  \subsection{Contratos de Operação}
-
-  \renewcommand{\arraystretch}{1.3}
-  \subsubsection{Contrato CO16: informarEmail}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{informarEmail(email: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar cadastro (passo 1 e exceções E1 e E2). \\ \hline
-    Pré-condições & O visitante está sem sessão autenticada. \\ \hline
-    Pós-condições & Se o e-mail foi aceito, ele foi guardado para a etapa da senha.
-    Em E1 ou E2, o e-mail foi recusado e o visitante deve informá-lo novamente. \\ \hline
-  \end{tabular}
-
-  \subsubsection{Contrato CO17: informarSenha}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{informarSenha(senha: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar cadastro (passos 2 a 4, exceção E3 e RN01). \\ \hline
-    Pré-condições & O visitante está sem sessão autenticada e já informou um e-mail aceito por \texttt{informarEmail}. \\ \hline
-    Pós-condições & Se a senha atende à RN01 (mais de 8 caracteres, com pelo menos
-    uma letra, um número e um símbolo), uma conta foi criada, o Serviço de
-    Autenticação salvou as credenciais e o visitante foi encaminhado para o login.
-    Em E3, o cadastro ficou pendente, o e-mail aceito foi mantido e o visitante
-    deve informar a senha novamente. \\ \hline
-  \end{tabular}
-  \renewcommand{\arraystretch}{1}
-
-  \clearpage
-  \subsection{Diagramas de Interação}
-
-  \subsubsection{informarEmail}
-  % Fonte editável: diagramas/cadastro/interacao-informarEmail.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.83\textwidth]{cadastro-interacao-informarEmail.pdf}
-    \caption{Diagrama de interação da operação \texttt{informarEmail}.}
-    \label{fig:cadastro-int-email}
-  \end{figure}
-
-  \subsubsection{informarSenha}
-  % Fonte editável: diagramas/cadastro/interacao-informarSenha.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.83\textwidth]{cadastro-interacao-informarSenha.pdf}
-    \caption{Diagrama de interação da operação \texttt{informarSenha}.}
-    \label{fig:cadastro-int-senha}
-  \end{figure}
-
-  % ===========================================================================
-  \clearpage
-  \section{Projeto do Caso de Uso: Realizar login}\label{sec:projeto-login}
-
-  \subsection{Diagrama de Sequência do Sistema (DSS)}
-
-  % Fonte editável: diagramas/login/dss.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth,height=0.77\textheight,keepaspectratio]{login-dss.pdf}
-    \caption{DSS do caso de uso Realizar login.}
-    \label{fig:login-dss}
-  \end{figure}
-
-  \clearpage
-  \subsection{Contratos de Operação}
-
-  \renewcommand{\arraystretch}{1.3}
-  \subsubsection{Contrato CO18: informarEmailLogin}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{informarEmailLogin(email: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar login (passo 1 e retorno de E1). \\ \hline
-    Pré-condições & O visitante está sem sessão autenticada. \\ \hline
-    Pós-condições & O e-mail informado foi guardado para a validação das
-    credenciais e o sistema solicitou a senha. \\ \hline
-  \end{tabular}
-
-  \subsubsection{Contrato CO19: autenticar}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{autenticar(senha: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar login (passos 2 a 4 e exceções E1 e E2). \\ \hline
-    Pré-condições & O visitante está sem sessão autenticada e há um e-mail
-    guardado pela operação \texttt{informarEmailLogin}. \\ \hline
-    Pós-condições & Se as credenciais forem válidas, uma sessão foi iniciada para
-    o usuário cadastrado e ele foi encaminhado para o menu principal.
-    Em E1, o e-mail informado foi descartado e o sistema solicitou o e-mail novamente.
-    Em E2, o e-mail informado foi mantido e o sistema solicitou a senha novamente.
-    Nos dois casos de erro, o visitante permaneceu sem sessão autenticada. \\ \hline
-  \end{tabular}
-  \renewcommand{\arraystretch}{1}
-
-  \clearpage
-  \subsection{Diagrama de Interação}
-
-  % Fonte editável: diagramas/login/interacao-login.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.95\textwidth,height=0.82\textheight,keepaspectratio]{login-interacao-login.pdf}
-    \caption{Diagrama de interação do caso de uso Realizar login.}
-    \label{fig:login-interacao}
-  \section{Projeto do Caso de Uso: Gerenciar Conteúdo do Curso}\label{sec:projeto-gerenciar-conteudo}
+  \section{Emitir Certificado de Conclusão}\label{sec:projeto-certificado}
 
   % ---------------------------------------------------------------------------
   \subsection{Diagrama de Sequência do Sistema (DSS)}
 
-  % Fonte editável: diagramas/gerenciar-conteudo/gerenciar-conteudo-dss.mmd
+  % Fonte editável: diagramas/certificado/dss.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-dss.pdf}
-    \caption{DSS do caso de uso Gerenciar Conteúdo do Curso.}
-    \label{fig:gerenciar-conteudo-dss}
+    \includegraphics[width=0.6\textwidth]{certificado-dss.pdf}
+    \caption{DSS do caso de uso Emitir Certificado de Conclusão.}
+    \label{fig:certificado-dss}
   \end{figure}
 
   % ---------------------------------------------------------------------------
@@ -1053,102 +1096,69 @@
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO16: acessarPainelCurso}
+  \subsubsection{Contrato CO23: acessarPainelCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
-    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passo 1 e RN01). \\ \hline
-    Pré-condições & O usuário \textit{a} está logado no sistema; existe um Curso \textit{c} com o \texttt{idCurso} informado; \textit{c} está associado ao Professor de \textit{a} (associação \texttt{cursosCoordenados}), isto é, \textit{a} é o criador de \textit{c} (RN01). \\ \hline
-    Pós-condições & O curso \textit{c} torna-se o curso selecionado na sessão atual (\texttt{cursoAtual}). Nenhuma instância de domínio é criada ou modificada: o sistema apenas exibe os módulos e os conteúdos de \textit{c}. \\ \hline
-  \end{tabular}
-
-  \needspace{10\baselineskip}
-  \subsubsection{Contrato CO17: selecionarConteudo}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{selecionarConteudo(idConteudo: int, tipo: String)} \\ \hline
-    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passo 2). \\ \hline
-    Pré-condições & A operação \texttt{acessarPainelCurso} foi executada e o curso \textit{c} está selecionado; existe um conteúdo \textit{x} do tipo informado (Aula, Exercício ou Material de Apoio) em algum Módulo de \textit{c}, com o \texttt{idConteudo} informado. \\ \hline
-    Pós-condições & O conteúdo \textit{x} torna-se o conteúdo selecionado na sessão atual (\texttt{conteudoAtual}). Nenhuma instância persistente de domínio é criada ou modificada: o sistema apenas exibe os dados atuais de \textit{x}. \\ \hline
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passo 1). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; existe um Curso
+    \textit{c} com o \texttt{idCurso} informado; existe uma instância
+    \textit{p} de Progresso associada a \textit{a} e a \textit{c}. \\ \hline
+    Pós-condições & Nenhuma. Trata-se de uma operação de consulta: o sistema
+    apenas exibe os dados de \textit{c} e o progresso de \textit{a}. \\ \hline
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO18: editarConteudo}
+  \subsubsection{Contrato CO24: emitirCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{editarConteudo(idConteudo: int, tipo: String, novosDados: Dados)} \\ \hline
-    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passos 3 a 5, fluxo de exceção E1, RN01, RN02 e RN03). \\ \hline
-    Pré-condições & O conteúdo \textit{x} está selecionado (\texttt{conteudoAtual}) em um curso \textit{c} criado pelo usuário logado (RN01). \\ \hline
-    Pós-condições &
-    Se \texttt{novosDados} for aprovado pela validação automática (RN02):
+    Operação & \texttt{emitirCertificado()} \\ \hline
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos
+    2 a 4, fluxo de exceção E1, RN01 e RN02); caso de uso Realizar Aula
+    Interativa (fluxo alternativo A4). \\ \hline
+    Pré-condições & A operação \texttt{acessarPainelCurso} foi executada: o
+    Curso \textit{c} e o Progresso \textit{p} do aluno \textit{a} estão
+    selecionados. \\ \hline
+    Pós-condições & Se \textit{p} indica 100\% de progresso, isto é, todas as
+    aulas de \textit{c} concluídas e todos os exercícios resolvidos com sucesso
+    (RN01):
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item os atributos editados de \textit{x} receberam os valores de \texttt{novosDados};
-      \item \textit{x} permanece disponível aos alunos;
-      \item nenhuma instância de Progresso foi alterada (RN03).
+      \item uma instância \textit{cert} de Certificado foi criada;
+      \item \textit{cert} foi associada a \textit{a} (associação Conquista) e a
+      \textit{c};
+      \item \textit{cert}.dataEmissao recebeu a data atual;
+      \item \textit{cert}.cargaHoraria recebeu a soma das durações das aulas
+      de \textit{c};
+      \item \textit{cert}.tokenValidacao recebeu um código único e rastreável
+      (RN02).
     \end{itemize}
-    Caso contrário (fluxo E1), nenhuma instância foi criada ou modificada e a ação é bloqueada. \\ \hline
+    Caso contrário (fluxo E1), nenhuma instância foi criada ou modificada. \\ \hline
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO19: removerConteudo}
+  \subsubsection{Contrato CO25: baixarCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{removerConteudo(idConteudo: int, tipo: String)} \\ \hline
-    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A1, passos A1.1 e A1.2). \\ \hline
-    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); existe um conteúdo \textit{x} do tipo informado em algum Módulo de \textit{c}, com o \texttt{idConteudo} informado. \\ \hline
-    Pós-condições & O conteúdo \textit{x} torna-se o conteúdo selecionado (\texttt{conteudoAtual}), aguardando confirmação. Nenhuma instância de domínio é criada, removida ou modificada: o sistema apenas solicita a confirmação ao professor. \\ \hline
-  \end{tabular}
-
-  \needspace{16\baselineskip}
-  \subsubsection{Contrato CO20: confirmarRemocao}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{confirmarRemocao()} \\ \hline
-    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A1, passos A1.3 e A1.4, RN03). \\ \hline
-    Pré-condições & A operação \texttt{removerConteudo} foi executada: o conteúdo \textit{x} está selecionado (\texttt{conteudoAtual}) e aguarda confirmação. \\ \hline
-    Pós-condições &
-    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item \textit{x} foi removido do Módulo \textit{m} que o continha (associação desfeita e instância destruída);
-      \item se \textit{x} é uma Aula ou um Exercício, a referência a \textit{x} foi retirada de cada Progresso \textit{p} associado a \textit{c} que a possuía, e \textit{p}.percentualConcluido foi recalculado sobre o novo total de itens do curso (RN03);
-      \item as demais aulas e exercícios concluídos pelos alunos permaneceram registrados em \textit{p} (RN03).
-    \end{itemize} \\ \hline
+    Operação & \texttt{baixarCertificado()} \\ \hline
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos
+    5 e 6). \\ \hline
+    Pré-condições & Uma instância \textit{cert} de Certificado foi criada pela
+    operação \texttt{emitirCertificado}. \\ \hline
+    Pós-condições & Nenhuma. O arquivo PDF é gerado a partir dos dados de
+    \textit{cert}, que não é alterada. \\ \hline
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO21: criarModulo}
+  \subsubsection{Contrato CO26: compartilharCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{criarModulo(titulo: String, descricao: String)} \\ \hline
-    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A2, passo A2.1, RN01 e RN02). \\ \hline
-    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); \texttt{titulo} foi aprovado pela validação automática (RN02). \\ \hline
-    Pós-condições &
-    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item uma instância \textit{m} de Módulo foi criada;
-      \item \textit{m} foi associada a \textit{c} (associação \texttt{Compõe});
-      \item \textit{m}.titulo recebeu \texttt{titulo};
-      \item \textit{m}.descricao recebeu \texttt{descricao};
-      \item \textit{m}.ordemNoCurso recebeu a posição seguinte à do último módulo de \textit{c}.
-    \end{itemize} \\ \hline
-  \end{tabular}
-
-  \needspace{16\baselineskip}
-  \subsubsection{Contrato CO22: adicionarConteudo}
-  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
-    \hline
-    Operação & \texttt{adicionarConteudo(idModulo: int, tipo: String, dados: Dados)} \\ \hline
-    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A2, passos A2.2 e A2.3, fluxo de exceção E1, RN01, RN02 e RN03). \\ \hline
-    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); existe um Módulo \textit{m} de \textit{c} com o \texttt{idModulo} informado. \\ \hline
-    Pós-condições &
-    Se \texttt{dados} for aprovado pela validação automática (RN02):
-    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item uma instância \textit{x} do tipo informado (Aula, Exercício ou Material de Apoio) foi criada;
-      \item \textit{x} foi associada a \textit{m};
-      \item os atributos de \textit{x} receberam os valores de \texttt{dados};
-      \item \textit{x} está disponível aos alunos;
-      \item se \textit{c}.vazio era \texttt{true}, \textit{c}.vazio recebeu \texttt{false};
-      \item nenhuma instância de Progresso foi alterada (RN03).
-    \end{itemize}
-    Caso contrário (fluxo E1), nenhuma instância foi criada e a ação é bloqueada. \\ \hline
+    Operação & \texttt{compartilharCertificado()} \\ \hline
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (fluxo
+    alternativo A1). \\ \hline
+    Pré-condições & Uma instância \textit{cert} de Certificado foi criada pela
+    operação \texttt{emitirCertificado}. \\ \hline
+    Pós-condições & Nenhuma. O link público de validação é derivado de
+    \textit{cert}.tokenValidacao, que não é alterado. \\ \hline
   \end{tabular}
   \renewcommand{\arraystretch}{1}
 
@@ -1156,90 +1166,53 @@
   \subsection{Diagramas de Interação}
 
   \subsubsection{acessarPainelCurso}
-  % Fonte editável: diagramas/gerenciar-conteudo/interacao-acessarPainelCurso.mmd
+  % Fonte editável: diagramas/certificado/interacao-acessarPainelCurso.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-acessarPainelCurso.pdf}
-    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso} (Gerenciar Conteúdo do Curso).}
-    \label{fig:gerenciar-int-acessar}
-  \end{figure}
-
-  \subsubsection{selecionarConteudo}
-  % Fonte editável: diagramas/gerenciar-conteudo/interacao-selecionarConteudo.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-selecionarConteudo.pdf}
-    \caption{Diagrama de interação da operação \texttt{selecionarConteudo}.}
-    \label{fig:gerenciar-int-selecionar}
-  \end{figure}
-
-  \subsubsection{editarConteudo}
-  % Fonte editável: diagramas/gerenciar-conteudo/interacao-editarConteudo.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-editarConteudo.pdf}
-    \caption{Diagrama de interação da operação \texttt{editarConteudo}.}
-    \label{fig:gerenciar-int-editar}
-  \end{figure}
-
-  \subsubsection{removerConteudo}
-  % Fonte editável: diagramas/gerenciar-conteudo/interacao-removerConteudo.mmd
-  \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.8\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-removerConteudo.pdf}
-    \caption{Diagrama de interação da operação \texttt{removerConteudo}.}
-    \label{fig:gerenciar-int-remover}
+    \includegraphics[width=\textwidth]{certificado-interacao-acessarPainelCurso.pdf}
+    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso}.}
+    \label{fig:certificado-int-acessar}
   \end{figure}
 
   \begin{landscape}
-  \subsubsection{confirmarRemocao}
-  % Fonte editável: diagramas/gerenciar-conteudo/interacao-confirmarRemocao.mmd
+  \subsubsection{emitirCertificado}
+  % Fonte editável: diagramas/certificado/interacao-emitirCertificado.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-confirmarRemocao.pdf}
-    \caption{Diagrama de interação da operação \texttt{confirmarRemocao}.}
-    \label{fig:gerenciar-int-confirmar}
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{certificado-interacao-emitirCertificado.pdf}
+    \caption{Diagrama de interação da operação \texttt{emitirCertificado}.}
+    \label{fig:certificado-int-emitir}
   \end{figure}
   \end{landscape}
 
-  \subsubsection{criarModulo}
-  % Fonte editável: diagramas/gerenciar-conteudo/interacao-criarModulo.mmd
+  \subsubsection{baixarCertificado}
+  % Fonte editável: diagramas/certificado/interacao-baixarCertificado.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-criarModulo.pdf}
-    \caption{Diagrama de interação da operação \texttt{criarModulo}.}
-    \label{fig:gerenciar-int-modulo}
+    \includegraphics[width=\textwidth]{certificado-interacao-baixarCertificado.pdf}
+    \caption{Diagrama de interação da operação \texttt{baixarCertificado}.}
+    \label{fig:certificado-int-baixar}
   \end{figure}
 
-  \subsubsection{adicionarConteudo}
-  % Fonte editável: diagramas/gerenciar-conteudo/interacao-adicionarConteudo.mmd
+  \subsubsection{compartilharCertificado}
+  % Fonte editável: diagramas/certificado/interacao-compartilharCertificado.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-adicionarConteudo.pdf}
-    \caption{Diagrama de interação da operação \texttt{adicionarConteudo}.}
-    \label{fig:gerenciar-int-adicionar}
+    \includegraphics[width=0.75\textwidth]{certificado-interacao-compartilharCertificado.pdf}
+    \caption{Diagrama de interação da operação \texttt{compartilharCertificado}.}
+    \label{fig:certificado-int-compartilhar}
   \end{figure}
 
-  % ---------------------------------------------------------------------------
-  \subsection{Justificativa dos Padrões GRASP}
+  % ===========================================================================
+  \clearpage
+  \section{Diagrama de Classes de Projeto}\label{sec:dcp}
 
-  \begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=2pt]
-    \item \textbf{Controlador (Controller):} A classe \texttt{CursoController} atua como controlador de caso de uso (\textit{use-case controller}), centralizando o recebimento das operações de sistema do gerenciamento de conteúdo (\texttt{acessarPainelCurso}, \texttt{selecionarConteudo}, \texttt{editarConteudo}, \texttt{removerConteudo}, \texttt{confirmarRemocao}, \texttt{criarModulo} e \texttt{adicionarConteudo}) e coordenando o estado da sessão atual (\texttt{cursoAtual} e \texttt{conteudoAtual}) sem acoplar a interface CLI às regras de negócio.
-    \item \textbf{Criador (Creator):} A classe \texttt{Curso} recebeu a responsabilidade de instanciar \texttt{Modulo} (\texttt{criarModulo}), pois o compõe e detém os dados necessários para a sua inicialização, como a posição do novo módulo no curso. De forma análoga, \texttt{Modulo} instancia o conteúdo (\texttt{criarConteudo}), isto é, \texttt{Aula}, \texttt{Exercicio} e \texttt{MaterialDeApoio}, por agregá-los diretamente no modelo conceitual.
-    \item \textbf{Especialista na Informação (Information Expert):} A classe \texttt{Curso} concentra a localização de conteúdos (\texttt{buscarConteudo}, \texttt{buscarModulo} e \texttt{buscarModuloDe}) e o total de itens avaliáveis (\texttt{getTotalItensAvaliaveis}), pois detém a composição de módulos. A classe \texttt{Progresso} concentra a retirada de referências a conteúdos removidos e o recálculo do percentual (\texttt{removerReferencia} e \texttt{recalcularPercentual}), pois detém os contadores e o histórico de itens concluídos necessários para cumprir a RN03.
-    \item \textbf{Polimorfismo (Polymorphism):} As operações de edição e de criação tratam \texttt{Aula}, \texttt{Exercicio} e \texttt{MaterialDeApoio} por meio do tipo genérico \texttt{Conteudo}, com a operação \texttt{atualizar(dados)} implementada por cada subtipo. Assim, o controlador não precisa de condicionais por tipo e novos tipos de conteúdo podem ser incluídos sem alterá-lo.
-    \item \textbf{Baixo Acoplamento (Low Coupling):} A persistência e a validação de conteúdo são delegadas a \texttt{IRepositorioDados} e a \texttt{ValidadorConteudo}, o que centraliza a RN02 em um único ponto e evita que \texttt{CursoController}, \texttt{Curso} e \texttt{Modulo} dependam de detalhes de armazenamento ou das regras de moderação.
-  \end{itemize}
-
-  % ---------------------------------------------------------------------------
-  \subsection{Diagrama de Classes de Projeto}
-
-  % Fonte editável: diagramas/gerenciar-conteudo/dcp.mmd
+  % Fonte editável: diagramas/dcp.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{gerenciar-conteudo-dcp.pdf}
-    \caption{Diagrama de Classes de Projeto (parcial) do caso de uso Gerenciar Conteúdo do Curso.}
-    \label{fig:gerenciar-conteudo-dcp}
+    \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{dcp-global.pdf}
+    \caption{Diagrama de classes de projeto do sistema.}
+    \label{fig:dcp}
   \end{figure}
 
 \end{document}

@@ -25,7 +25,7 @@ config:
 sequenceDiagram
     %% Diagrama de interação - operação de sistema: finalizarCriacaoSemConteudo()
     actor A as :Aluno
-    participant ctrl as :ControladorCurso
+    participant ctrl as :CursoController
     participant c as cursoAtual: Curso
 
     A->>+ctrl: finalizarCriacaoSemConteudo()

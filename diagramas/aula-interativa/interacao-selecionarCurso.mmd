@@ -31,7 +31,7 @@ sequenceDiagram
     participant a as alunoLogado: Aluno
 
     Aluno->>+Ctrl: selecionarCurso(idCurso)
-    Ctrl->>+Repo: buscarCurso(idCurso)
+    Ctrl->>+Repo: buscarCursoPorId(idCurso)
     Repo-->>-Ctrl: c
     Ctrl->>+c: getModulos()
     c-->>-Ctrl: modulos
