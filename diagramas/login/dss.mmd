@@ -1,0 +1,47 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+%% DSS - Caso de uso: Realizar login
+sequenceDiagram
+    actor V as :Visitante
+    participant S as :Sistema
+    actor A as :Serviço de Autenticação
+
+    loop até concluir o login
+        opt primeira tentativa ou retorno de E1
+            V->>S: informarEmailLogin(email)
+            S-->>V: solicitação da senha
+        end
+
+        V->>S: autenticar(senha)
+        S->>A: login(email, senha)
+        A-->>S: resultado da autenticação
+        alt E1 - e-mail não cadastrado
+            S-->>V: e-mail não cadastrado
+        else E2 - senha incorreta
+            S-->>V: senha incorreta
+        else credenciais válidas
+            S-->>V: encaminhamento para o menu principal
+        end
+    end
