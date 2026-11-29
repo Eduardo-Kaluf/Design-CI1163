@@ -17,12 +17,15 @@ classDiagram
     %% ------------------------------------------------ controladores
     class AuthController {
         -servicoAutenticacao : IServicoAutenticacao
+        -nomeInformado : String
         -emailInformado : String
         -usuarioLogado : Aluno
+        +informarNome(nome: String) void
         +informarEmail(email: String) void
         +informarSenha(senha: String) void
         +informarEmailLogin(email: String) void
         +autenticar(senha: String) Aluno
+        -guardarNome(nome: String) void
         -guardarEmail(email: String) void
         -descartarEmail() void
         -iniciarSessao(usuario: Aluno) void
@@ -77,10 +80,10 @@ classDiagram
     %% ------------------------------------------------ serviços e repositório
     class IServicoAutenticacao {
         <<interface>>
-        +validarEmail(email: String) boolean
+        +validarEmail(email: String) SituacaoEmail
         +validarSenha(senha: String) boolean
-        +salvarCredenciais(email: String, senha: String) Aluno
-        +login(email: String, senha: String) Aluno
+        +salvarCredenciais(nome: String, email: String, senha: String) Aluno
+        +login(email: String, senha: String) ResultadoAutenticacao
     }
     class IRepositorioDados {
         <<interface>>
@@ -117,6 +120,24 @@ classDiagram
         -cursoConcluido : boolean
         -percentualConcluido : float
         +StatusConclusao(aulaConcluida: boolean, cursoConcluido: boolean, percentualConcluido: float)
+    }
+    class ResultadoAutenticacao {
+        -situacao : SituacaoLogin
+        -usuario : Aluno
+        +getSituacao() SituacaoLogin
+        +getUsuario() Aluno
+    }
+    class SituacaoLogin {
+        <<enumeration>>
+        AUTENTICADO
+        EMAIL_NAO_CADASTRADO
+        SENHA_INCORRETA
+    }
+    class SituacaoEmail {
+        <<enumeration>>
+        VALIDO
+        INVALIDO
+        JA_CADASTRADO
     }
     class Dados {
         <<dataType>>
@@ -269,6 +290,9 @@ classDiagram
     CertificadoController --> "1 alunoLogado" Aluno
     CertificadoController --> "0..1 progressoAtual" Progresso
     CertificadoController --> "0..1 certificadoAtual" Certificado
+    IServicoAutenticacao ..> SituacaoEmail
+    IServicoAutenticacao ..> ResultadoAutenticacao
+    ResultadoAutenticacao ..> SituacaoLogin
     ICompiladorIntegrado ..> ResultadoExecucao
     ICompiladorIntegrado ..> ResultadoExercicio
     ValidadorConteudo ..> Dados

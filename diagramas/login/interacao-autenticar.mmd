@@ -22,30 +22,22 @@ config:
   sequence:
     mirrorActors: false
 ---
-%% Diagrama de interação - caso de uso: Realizar login
+%% Diagrama de interação - operação de sistema: autenticar(senha)
 sequenceDiagram
     actor V as :Visitante
     participant Ctrl as :AuthController
     participant A as :IServicoAutenticacao
 
-    loop até concluir o login
-        opt primeira tentativa ou retorno de E1
-            V->>+Ctrl: informarEmailLogin(email)
-            Ctrl->>Ctrl: guardarEmail(email)
-            Ctrl-->>-V: solicitação da senha
-        end
-
-        V->>+Ctrl: autenticar(senha)
-        Ctrl->>+A: login(email, senha)
-        A-->>-Ctrl: usuário autenticado ou erro
-        alt E1 - e-mail não cadastrado
-            Ctrl->>Ctrl: descartarEmail()
-            Ctrl-->>V: e-mail não cadastrado
-        else E2 - senha incorreta
-            Ctrl-->>V: senha incorreta
-        else credenciais válidas
-            Ctrl->>Ctrl: iniciarSessao(usuario)
-            Ctrl-->>V: encaminhamento para o menu principal
-        end
-        deactivate Ctrl
+    V->>+Ctrl: autenticar(senha)
+    Ctrl->>+A: res = login(emailInformado, senha)
+    A-->>-Ctrl: res
+    alt E1 - res.getSituacao() == EMAIL_NAO_CADASTRADO
+        Ctrl->>Ctrl: descartarEmail()
+        Ctrl-->>V: e-mail não cadastrado, informe o e-mail novamente
+    else E2 - res.getSituacao() == SENHA_INCORRETA
+        Ctrl-->>V: senha incorreta, informe a senha novamente
+    else res.getSituacao() == AUTENTICADO
+        Ctrl->>Ctrl: iniciarSessao(res.getUsuario())
+        Ctrl-->>V: encaminhamento para o menu principal
     end
+    deactivate Ctrl

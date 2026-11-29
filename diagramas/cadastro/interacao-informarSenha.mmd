@@ -29,13 +29,13 @@ sequenceDiagram
     participant A as :IServicoAutenticacao
 
     V->>+Ctrl: informarSenha(senha)
-    Ctrl->>+A: validarSenha(senha)
-    A-->>-Ctrl: resultado da validação
+    Ctrl->>+A: valida = validarSenha(senha)
+    A-->>-Ctrl: valida
     alt E3 - senha viola a RN01
         Ctrl-->>V: senha recusada pela RN01
-    else senha válida
-        Ctrl->>+A: salvarCredenciais(email, senha)
-        A-->>-Ctrl: credenciais salvas
-        Ctrl-->>V: encaminhamento para o login
+    else valida
+        Ctrl->>+A: a = salvarCredenciais(nomeInformado, emailInformado, senha)
+        A-->>-Ctrl: a
+        Ctrl-->>V: conta criada e encaminhamento para o login
     end
     deactivate Ctrl

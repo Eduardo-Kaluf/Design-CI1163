@@ -36,7 +36,7 @@ sequenceDiagram
 
         V->>S: autenticar(senha)
         S->>A: login(email, senha)
-        A-->>S: resultado da autenticação
+        A-->>S: situação da autenticação
         alt E1 - e-mail não cadastrado
             S-->>V: e-mail não cadastrado
         else E2 - senha incorreta

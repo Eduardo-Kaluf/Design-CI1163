@@ -73,7 +73,7 @@
   emitir certificados de conclusão.
 
   O sistema deverá permitir que um visitante se cadastre na plataforma,
-  informando e-mail e senha. O sistema deverá recusar e-mails inválidos,
+  informando nome, e-mail e senha. O sistema deverá recusar e-mails inválidos,
   temporários, de spam ou já cadastrados, e senhas que não tenham mais de 8
   caracteres ou que não contenham ao menos uma letra, um número e um símbolo. O sistema deverá permitir que o
   usuário cadastrado realize login com seu e-mail e senha, informando quando o
@@ -125,6 +125,7 @@
 
   \fluxotitulo{Principal:}
   \begin{principal}
+    \item O visitante insere seu nome.
     \item O visitante insere seu e-mail.
     \item O visitante insere sua senha.
     \item O serviço de autenticação salva as credenciais.
@@ -133,13 +134,13 @@
 
   \fluxotitulo{Fluxos de Exceção:}
   \begin{passos}
-    \passo{E1} No passo 1, o e-mail é inválido, temporário ou de spam. O
-    sistema informa o visitante e o fluxo retorna ao passo 1.
-    \passo{E2} No passo 1, o e-mail já está cadastrado. O sistema informa o
+    \passo{E1} No passo 2, o e-mail é inválido, temporário ou de spam. O
+    sistema informa o visitante e o fluxo retorna ao passo 2.
+    \passo{E2} No passo 2, o e-mail já está cadastrado. O sistema informa o
     visitante, pergunta se ele deseja realizar login e o fluxo retorna ao
-    passo 1.
-    \passo{E3} No passo 2, a senha não atende à RN01. O sistema informa o
-    visitante e o fluxo retorna ao passo 2.
+    passo 2.
+    \passo{E3} No passo 3, a senha não atende à RN01. O sistema informa o
+    visitante e o fluxo retorna ao passo 3.
   \end{passos}
 
   \needspace{4\baselineskip}\campo{Regras de Negócio}
@@ -489,36 +490,69 @@
     \label{fig:cadastro-dss}
   \end{figure}
 
-  \clearpage
+  \needspace{22\baselineskip}
   \subsection{Contratos de Operação}
 
   \renewcommand{\arraystretch}{1.3}
-  \subsubsection{Contrato CO1: informarEmail}
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO1: informarNome}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{informarNome(nome: String)} \\ \hline
+    Referências cruzadas & Caso de uso Realizar cadastro (passo 1). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada. \\ \hline
+    Pós-condições & O nome informado foi guardado no controlador
+    (\texttt{nomeInformado}) para a criação da conta e o sistema solicitou o
+    e-mail. Nenhuma instância de domínio foi criada ou modificada. \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO2: informarEmail}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{informarEmail(email: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar cadastro (passo 1 e exceções E1 e E2). \\ \hline
-    Pré-condições & O visitante está sem sessão autenticada. \\ \hline
-    Pós-condições & Se o e-mail foi aceito, ele foi guardado para a etapa da senha.
-    Em E1 ou E2, o e-mail foi recusado e o visitante deve informá-lo novamente. \\ \hline
+    Referências cruzadas & Caso de uso Realizar cadastro (passo 2 e fluxos de exceção E1 e E2). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada e já informou o nome
+    (\texttt{informarNome}). \\ \hline
+    Pós-condições & Se o Serviço de Autenticação classificou o e-mail como
+    \texttt{VALIDO}, ele foi guardado no controlador (\texttt{emailInformado})
+    para a etapa da senha. Em E1 (\texttt{INVALIDO}) ou E2
+    (\texttt{JA\_CADASTRADO}), nada foi alterado e o visitante deve informar
+    outro e-mail; em E2 o sistema oferece o login. \\ \hline
   \end{tabular}
 
-  \subsubsection{Contrato CO2: informarSenha}
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO3: informarSenha}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{informarSenha(senha: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar cadastro (passos 2 a 4, exceção E3 e RN01). \\ \hline
-    Pré-condições & O visitante está sem sessão autenticada e já informou um e-mail aceito por \texttt{informarEmail}. \\ \hline
-    Pós-condições & Se a senha atende à RN01 (mais de 8 caracteres, com pelo menos
-    uma letra, um número e um símbolo), uma conta foi criada, o Serviço de
-    Autenticação salvou as credenciais e o visitante foi encaminhado para o login.
-    Em E3, o cadastro ficou pendente, o e-mail aceito foi mantido e o visitante
-    deve informar a senha novamente. \\ \hline
+    Referências cruzadas & Caso de uso Realizar cadastro (passos 3 a 5, fluxo de exceção E3 e RN01). \\ \hline
+    Pré-condições & O visitante está sem sessão autenticada e já informou nome e
+    e-mail aceitos (\texttt{informarNome} e \texttt{informarEmail}). \\ \hline
+    Pós-condições & Se a senha atende à RN01 (mais de 8 caracteres, com pelo
+    menos uma letra, um número e um símbolo):
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item uma instância \textit{a} de Aluno foi criada pelo Serviço de Autenticação;
+      \item \textit{a}.nome recebeu \texttt{nomeInformado} e \textit{a}.email recebeu \texttt{emailInformado};
+      \item \textit{a}.senha recebeu \texttt{senha} e \textit{a}.dataCadastro recebeu a data atual;
+      \item \textit{a} foi armazenada no repositório de dados;
+      \item o visitante foi encaminhado para o login.
+    \end{itemize}
+    Em E3, nenhuma instância foi criada; nome e e-mail foram mantidos e a senha
+    deve ser informada novamente. \\ \hline
   \end{tabular}
   \renewcommand{\arraystretch}{1}
 
-  \clearpage
   \subsection{Diagramas de Interação}
+
+  \subsubsection{informarNome}
+  % Fonte editável: diagramas/cadastro/interacao-informarNome.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{cadastro-interacao-informarNome.pdf}
+    \caption{Diagrama de interação da operação \texttt{informarNome}.}
+    \label{fig:cadastro-int-nome}
+  \end{figure}
 
   \subsubsection{informarEmail}
   % Fonte editável: diagramas/cadastro/interacao-informarEmail.mmd
@@ -552,44 +586,60 @@
     \label{fig:login-dss}
   \end{figure}
 
-  \clearpage
+  \needspace{22\baselineskip}
   \subsection{Contratos de Operação}
 
   \renewcommand{\arraystretch}{1.3}
-  \subsubsection{Contrato CO3: informarEmailLogin}
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO4: informarEmailLogin}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{informarEmailLogin(email: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar login (passo 1 e retorno de E1). \\ \hline
+    Referências cruzadas & Caso de uso Realizar login (passo 1 e retorno do fluxo de exceção E1). \\ \hline
     Pré-condições & O visitante está sem sessão autenticada. \\ \hline
-    Pós-condições & O e-mail informado foi guardado para a validação das
-    credenciais e o sistema solicitou a senha. \\ \hline
+    Pós-condições & O e-mail informado foi guardado no controlador
+    (\texttt{emailInformado}) e o sistema solicitou a senha. Nenhuma instância
+    de domínio foi criada ou modificada. \\ \hline
   \end{tabular}
 
-  \subsubsection{Contrato CO4: autenticar}
+  \needspace{14\baselineskip}
+  \subsubsection{Contrato CO5: autenticar}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{autenticar(senha: String)} \\ \hline
-    Referências cruzadas & Caso de uso Realizar login (passos 2 a 4 e exceções E1 e E2). \\ \hline
+    Referências cruzadas & Caso de uso Realizar login (passos 2 a 4 e fluxos de exceção E1 e E2). \\ \hline
     Pré-condições & O visitante está sem sessão autenticada e há um e-mail
-    guardado pela operação \texttt{informarEmailLogin}. \\ \hline
-    Pós-condições & Se as credenciais forem válidas, uma sessão foi iniciada para
-    o usuário cadastrado e ele foi encaminhado para o menu principal.
-    Em E1, o e-mail informado foi descartado e o sistema solicitou o e-mail novamente.
-    Em E2, o e-mail informado foi mantido e o sistema solicitou a senha novamente.
-    Nos dois casos de erro, o visitante permaneceu sem sessão autenticada. \\ \hline
+    guardado em \texttt{emailInformado} pela operação \texttt{informarEmailLogin}. \\ \hline
+    Pós-condições & Se o Serviço de Autenticação retornou a situação
+    \texttt{AUTENTICADO}, o Aluno \textit{a} correspondente às credenciais foi
+    associado ao controlador como \texttt{usuarioLogado} (sessão iniciada) e o
+    visitante foi encaminhado para o menu principal. Em E1
+    (\texttt{EMAIL\_NAO\_CADASTRADO}), \texttt{emailInformado} foi descartado e o
+    e-mail deve ser informado novamente. Em E2 (\texttt{SENHA\_INCORRETA}),
+    \texttt{emailInformado} foi mantido e a senha deve ser informada novamente.
+    Nos dois casos de erro, nenhuma sessão foi iniciada. \\ \hline
   \end{tabular}
   \renewcommand{\arraystretch}{1}
 
-  \clearpage
   \subsection{Diagramas de Interação}
 
-  % Fonte editável: diagramas/login/interacao-login.mmd
+  \subsubsection{informarEmailLogin}
+  % Fonte editável: diagramas/login/interacao-informarEmailLogin.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=0.95\textwidth,height=0.82\textheight,keepaspectratio]{login-interacao-login.pdf}
-    \caption{Diagrama de interação do caso de uso Realizar login.}
-    \label{fig:login-interacao}
+    \includegraphics[width=0.6\textwidth]{login-interacao-informarEmailLogin.pdf}
+    \caption{Diagrama de interação da operação \texttt{informarEmailLogin}.}
+    \label{fig:login-int-informarEmailLogin}
+  \end{figure}
+
+  \needspace{16\baselineskip}
+  \subsubsection{autenticar}
+  % Fonte editável: diagramas/login/interacao-autenticar.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.9\textwidth]{login-interacao-autenticar.pdf}
+    \caption{Diagrama de interação da operação \texttt{autenticar}.}
+    \label{fig:login-int-autenticar}
   \end{figure}
 
   % ===========================================================================
@@ -608,11 +658,12 @@
   \end{figure}
 
   % ---------------------------------------------------------------------------
+  \needspace{22\baselineskip}
   \subsection{Contratos de Operação}
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO5: criarCurso}
+  \subsubsection{Contrato CO6: criarCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int)} \\ \hline
@@ -634,7 +685,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO6: finalizarCriacaoSemConteudo}
+  \subsubsection{Contrato CO7: finalizarCriacaoSemConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{finalizarCriacaoSemConteudo()} \\ \hline
@@ -645,9 +696,9 @@
   \renewcommand{\arraystretch}{1}
 
   % ---------------------------------------------------------------------------
+  \begin{landscape}
   \subsection{Diagramas de Interação}
 
-  \begin{landscape}
   \subsubsection{criarCurso}
   % Fonte editável: diagramas/criacao-curso/curso-interacao-criarCurso.mmd
   \begin{figure}[H]
@@ -683,11 +734,12 @@
   \end{figure}
 
   % ---------------------------------------------------------------------------
+  \needspace{22\baselineskip}
   \subsection{Contratos de Operação}
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO7: acessarPainelCurso}
+  \subsubsection{Contrato CO8: acessarPainelCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
@@ -697,7 +749,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO8: selecionarConteudo}
+  \subsubsection{Contrato CO9: selecionarConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarConteudo(idConteudo: int, tipo: String)} \\ \hline
@@ -707,7 +759,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO9: editarConteudo}
+  \subsubsection{Contrato CO10: editarConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{editarConteudo(idConteudo: int, tipo: String, novosDados: Dados)} \\ \hline
@@ -724,7 +776,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO10: removerConteudo}
+  \subsubsection{Contrato CO11: removerConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{removerConteudo(idConteudo: int, tipo: String)} \\ \hline
@@ -734,7 +786,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO11: confirmarRemocao}
+  \subsubsection{Contrato CO12: confirmarRemocao}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{confirmarRemocao()} \\ \hline
@@ -749,7 +801,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO12: criarModulo}
+  \subsubsection{Contrato CO13: criarModulo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{criarModulo(titulo: String, descricao: String)} \\ \hline
@@ -766,7 +818,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO13: adicionarConteudo}
+  \subsubsection{Contrato CO14: adicionarConteudo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{adicionarConteudo(idModulo: int, tipo: String, dados: Dados)} \\ \hline
@@ -870,11 +922,12 @@
   \end{figure}
 
   % ---------------------------------------------------------------------------
+  \needspace{22\baselineskip}
   \subsection{Contratos de Operação}
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO14: listarCursos}
+  \subsubsection{Contrato CO15: listarCursos}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{listarCursos()} \\ \hline
@@ -884,7 +937,7 @@
   \end{tabular}
 
   \needspace{12\baselineskip}
-  \subsubsection{Contrato CO15: selecionarCurso}
+  \subsubsection{Contrato CO16: selecionarCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarCurso(idCurso: int)} \\ \hline
@@ -894,7 +947,7 @@
   \end{tabular}
 
   \needspace{13\baselineskip}
-  \subsubsection{Contrato CO16: selecionarAula}
+  \subsubsection{Contrato CO17: selecionarAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{selecionarAula(idAula: int)} \\ \hline
@@ -904,7 +957,7 @@
   \end{tabular}
 
   \needspace{11\baselineskip}
-  \subsubsection{Contrato CO17: executarCodigo}
+  \subsubsection{Contrato CO18: executarCodigo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{executarCodigo(codigo: String, linguagem: String)} \\ \hline
@@ -914,7 +967,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO18: resolverExercicio}
+  \subsubsection{Contrato CO19: resolverExercicio}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{resolverExercicio(idExercicio: int, codigoSolucao: String)} \\ \hline
@@ -930,7 +983,7 @@
   \end{tabular}
 
   \needspace{13\baselineskip}
-  \subsubsection{Contrato CO19: favoritarAula}
+  \subsubsection{Contrato CO20: favoritarAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{favoritarAula()} \\ \hline
@@ -945,7 +998,7 @@
   \end{tabular}
 
   \needspace{15\baselineskip}
-  \subsubsection{Contrato CO20: criarAnotacao}
+  \subsubsection{Contrato CO21: criarAnotacao}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{criarAnotacao(conteudo: String, timestampMaterial: LocalTime)} \\ \hline
@@ -962,7 +1015,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO21: ajustarVelocidadeVideo}
+  \subsubsection{Contrato CO22: ajustarVelocidadeVideo}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{ajustarVelocidadeVideo(velocidade: float)} \\ \hline
@@ -972,7 +1025,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO22: concluirAula}
+  \subsubsection{Contrato CO23: concluirAula}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{concluirAula()} \\ \hline
@@ -1092,11 +1145,12 @@
   \end{figure}
 
   % ---------------------------------------------------------------------------
+  \needspace{22\baselineskip}
   \subsection{Contratos de Operação}
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO23: acessarPainelCurso}
+  \subsubsection{Contrato CO24: acessarPainelCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
@@ -1109,7 +1163,7 @@
   \end{tabular}
 
   \needspace{16\baselineskip}
-  \subsubsection{Contrato CO24: emitirCertificado}
+  \subsubsection{Contrato CO25: emitirCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{emitirCertificado()} \\ \hline
@@ -1136,7 +1190,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO25: baixarCertificado}
+  \subsubsection{Contrato CO26: baixarCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{baixarCertificado()} \\ \hline
@@ -1149,7 +1203,7 @@
   \end{tabular}
 
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO26: compartilharCertificado}
+  \subsubsection{Contrato CO27: compartilharCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{compartilharCertificado()} \\ \hline

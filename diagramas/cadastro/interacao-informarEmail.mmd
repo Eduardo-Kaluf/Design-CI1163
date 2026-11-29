@@ -29,13 +29,13 @@ sequenceDiagram
     participant A as :IServicoAutenticacao
 
     V->>+Ctrl: informarEmail(email)
-    Ctrl->>+A: validarEmail(email)
-    A-->>-Ctrl: situação do e-mail
-    alt E1 - e-mail recusado
+    Ctrl->>+A: situacao = validarEmail(email)
+    A-->>-Ctrl: situacao
+    alt E1 - situacao == INVALIDO
         Ctrl-->>V: e-mail inválido, temporário ou de spam
-    else E2 - e-mail já cadastrado
+    else E2 - situacao == JA_CADASTRADO
         Ctrl-->>V: e-mail já cadastrado. Deseja realizar login?
-    else e-mail aceito
+    else situacao == VALIDO
         Ctrl->>Ctrl: guardarEmail(email)
         Ctrl-->>V: solicitação da senha
     end
