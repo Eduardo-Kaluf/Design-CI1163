@@ -935,4 +935,108 @@
     \label{fig:gerenciar-conteudo-dss}
   \end{figure}
 
+  % ---------------------------------------------------------------------------
+  \subsection{Contratos de Operação}
+
+  \renewcommand{\arraystretch}{1.3}
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO16: acessarPainelCurso}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passo 1 e RN01). \\ \hline
+    Pré-condições & O usuário \textit{a} está logado no sistema; existe um Curso \textit{c} com o \texttt{idCurso} informado; \textit{c} está associado ao Professor de \textit{a} (associação \texttt{cursosCoordenados}), isto é, \textit{a} é o criador de \textit{c} (RN01). \\ \hline
+    Pós-condições & O curso \textit{c} torna-se o curso selecionado na sessão atual (\texttt{cursoAtual}). Nenhuma instância de domínio é criada ou modificada: o sistema apenas exibe os módulos e os conteúdos de \textit{c}. \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO17: selecionarConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{selecionarConteudo(idConteudo: int, tipo: String)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passo 2). \\ \hline
+    Pré-condições & A operação \texttt{acessarPainelCurso} foi executada e o curso \textit{c} está selecionado; existe um conteúdo \textit{x} do tipo informado (Aula, Exercício ou Material de Apoio) em algum Módulo de \textit{c}, com o \texttt{idConteudo} informado. \\ \hline
+    Pós-condições & O conteúdo \textit{x} torna-se o conteúdo selecionado na sessão atual (\texttt{conteudoAtual}). Nenhuma instância persistente de domínio é criada ou modificada: o sistema apenas exibe os dados atuais de \textit{x}. \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO18: editarConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{editarConteudo(idConteudo: int, tipo: String, novosDados: Dados)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (passos 3 a 5, fluxo de exceção E1, RN01, RN02 e RN03). \\ \hline
+    Pré-condições & O conteúdo \textit{x} está selecionado (\texttt{conteudoAtual}) em um curso \textit{c} criado pelo usuário logado (RN01). \\ \hline
+    Pós-condições &
+    Se \texttt{novosDados} for aprovado pela validação automática (RN02):
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item os atributos editados de \textit{x} receberam os valores de \texttt{novosDados};
+      \item \textit{x} permanece disponível aos alunos;
+      \item nenhuma instância de Progresso foi alterada (RN03).
+    \end{itemize}
+    Caso contrário (fluxo E1), nenhuma instância foi criada ou modificada e a ação é bloqueada. \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO19: removerConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{removerConteudo(idConteudo: int, tipo: String)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A1, passos A1.1 e A1.2). \\ \hline
+    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); existe um conteúdo \textit{x} do tipo informado em algum Módulo de \textit{c}, com o \texttt{idConteudo} informado. \\ \hline
+    Pós-condições & O conteúdo \textit{x} torna-se o conteúdo selecionado (\texttt{conteudoAtual}), aguardando confirmação. Nenhuma instância de domínio é criada, removida ou modificada: o sistema apenas solicita a confirmação ao professor. \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO20: confirmarRemocao}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{confirmarRemocao()} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A1, passos A1.3 e A1.4, RN03). \\ \hline
+    Pré-condições & A operação \texttt{removerConteudo} foi executada: o conteúdo \textit{x} está selecionado (\texttt{conteudoAtual}) e aguarda confirmação. \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item \textit{x} foi removido do Módulo \textit{m} que o continha (associação desfeita e instância destruída);
+      \item se \textit{x} é uma Aula ou um Exercício, a referência a \textit{x} foi retirada de cada Progresso \textit{p} associado a \textit{c} que a possuía, e \textit{p}.percentualConcluido foi recalculado sobre o novo total de itens do curso (RN03);
+      \item as demais aulas e exercícios concluídos pelos alunos permaneceram registrados em \textit{p} (RN03).
+    \end{itemize} \\ \hline
+  \end{tabular}
+
+  \needspace{10\baselineskip}
+  \subsubsection{Contrato CO21: criarModulo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{criarModulo(titulo: String, descricao: String)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A2, passo A2.1, RN01 e RN02). \\ \hline
+    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); \texttt{titulo} foi aprovado pela validação automática (RN02). \\ \hline
+    Pós-condições &
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item uma instância \textit{m} de Módulo foi criada;
+      \item \textit{m} foi associada a \textit{c} (associação \texttt{Compõe});
+      \item \textit{m}.titulo recebeu \texttt{titulo};
+      \item \textit{m}.descricao recebeu \texttt{descricao};
+      \item \textit{m}.ordemNoCurso recebeu a posição seguinte à do último módulo de \textit{c}.
+    \end{itemize} \\ \hline
+  \end{tabular}
+
+  \needspace{16\baselineskip}
+  \subsubsection{Contrato CO22: adicionarConteudo}
+  \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
+    \hline
+    Operação & \texttt{adicionarConteudo(idModulo: int, tipo: String, dados: Dados)} \\ \hline
+    Referências cruzadas & Caso de uso Gerenciar Conteúdo do Curso (fluxo alternativo A2, passos A2.2 e A2.3, fluxo de exceção E1, RN01, RN02 e RN03). \\ \hline
+    Pré-condições & O curso \textit{c} está selecionado e foi criado pelo usuário logado (RN01); existe um Módulo \textit{m} de \textit{c} com o \texttt{idModulo} informado. \\ \hline
+    Pós-condições &
+    Se \texttt{dados} for aprovado pela validação automática (RN02):
+    \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
+      \item uma instância \textit{x} do tipo informado (Aula, Exercício ou Material de Apoio) foi criada;
+      \item \textit{x} foi associada a \textit{m};
+      \item os atributos de \textit{x} receberam os valores de \texttt{dados};
+      \item \textit{x} está disponível aos alunos;
+      \item se \textit{c}.vazio era \texttt{true}, \textit{c}.vazio recebeu \texttt{false};
+      \item nenhuma instância de Progresso foi alterada (RN03).
+    \end{itemize}
+    Caso contrário (fluxo E1), nenhuma instância foi criada e a ação é bloqueada. \\ \hline
+  \end{tabular}
+  \renewcommand{\arraystretch}{1}
+  
 \end{document}
