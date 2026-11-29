@@ -27,19 +27,21 @@ sequenceDiagram
     actor A as :Aluno
     participant S as :Sistema
 
-    A->>S: acessarPainelCurso(idCurso)
-    S-->>A: dados do curso e progresso do aluno
+    A->>+S: consultarProgressoCurso(idCurso)
+    S-->>-A: dados do curso e progresso do aluno
 
     A->>S: emitirCertificado()
+    activate S
     alt progresso do aluno = 100%
-        S-->>A: certificado gerado (PDF)
-        alt baixar o certificado
-            A->>S: baixarCertificado()
-            S-->>A: arquivo PDF do certificado
+        S-->>A: certificado emitido
+        alt Passo 6 - baixar o certificado
+            A->>+S: baixarCertificado()
+            S-->>-A: arquivo PDF do certificado
         else A1 - compartilhar validação pública
-            A->>S: compartilharCertificado()
-            S-->>A: link público de validação
+            A->>+S: compartilharCertificado()
+            S-->>-A: link público de validação
         end
     else E1 - progresso inferior a 100%
         S-->>A: certificado bloqueado e lista de pendências
     end
+    deactivate S

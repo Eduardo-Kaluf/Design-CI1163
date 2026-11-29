@@ -69,7 +69,7 @@ classDiagram
         -alunoLogado : Aluno
         -progressoAtual : Progresso
         -certificadoAtual : Certificado
-        +acessarPainelCurso(idCurso: int) Progresso
+        +consultarProgressoCurso(idCurso: int) Progresso
         +emitirCertificado() Certificado
         +baixarCertificado() Arquivo
         +compartilharCertificado() String
@@ -239,6 +239,7 @@ classDiagram
         +registrarAcessoAula(aula: Aula) void
         +registrarAulaConcluida(aula: Aula) float
         +registrarExercicioResolvido(ex: Exercicio) float
+        +getPercentualConcluido() float
         +recalcularPercentual() float
         +estaCompleto() boolean
         +listarPendencias() List~String~

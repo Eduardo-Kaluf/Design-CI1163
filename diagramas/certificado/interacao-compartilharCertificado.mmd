@@ -26,7 +26,7 @@ config:
 sequenceDiagram
     actor A as :Aluno
     participant ctrl as :CertificadoController
-    participant cert as cert: Certificado
+    participant cert as certificadoAtual: Certificado
 
     A->>+ctrl: compartilharCertificado()
     ctrl->>+cert: link = gerarLinkValidacao()

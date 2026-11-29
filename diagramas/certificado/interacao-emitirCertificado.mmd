@@ -26,29 +26,35 @@ config:
 sequenceDiagram
     actor A as :Aluno
     participant ctrl as :CertificadoController
-    participant p as p: Progresso
-    participant c as c: Curso
+    participant p as progressoAtual: Progresso
+    participant c as curso: Curso
     participant m as m: Modulo
-    participant a as a: Aluno
+    participant a as alunoLogado: Aluno
+    participant repo as :IRepositorioDados
 
-    A->>+ctrl: emitirCertificado()
+    A->>ctrl: emitirCertificado()
+    activate ctrl
     ctrl->>+p: completo = estaCompleto()
     p-->>-ctrl: completo
     alt completo
         ctrl->>+p: cert = emitirCertificado()
         p->>+c: ch = calcularCargaHoraria()
-        loop para cada módulo m de c
+        loop para cada módulo m de curso
             c->>+m: d = calcularDuracao()
             m-->>-c: d
         end
         c-->>-p: ch
         create participant cert as cert: Certificado
-        p->>cert: «create» Certificado(a, c, ch)
+        p->>cert: «create» Certificado(alunoLogado, curso, ch)
         cert->>cert: tokenValidacao = gerarTokenValidacao()
-        p->>a: adicionarCertificado(cert)
+        p->>+a: adicionarCertificado(cert)
+        a-->>-p: void
         p-->>-ctrl: cert
-        ctrl-->>A: certificado gerado (PDF)
-    else não completo
+        ctrl->>ctrl: certificadoAtual = cert
+        ctrl->>+repo: salvarUsuario(alunoLogado)
+        repo-->>-ctrl: void
+        ctrl-->>A: certificado emitido
+    else E1 - progresso inferior a 100%
         ctrl->>+p: pendencias = listarPendencias()
         p-->>-ctrl: pendencias
         ctrl-->>A: certificado bloqueado e pendencias

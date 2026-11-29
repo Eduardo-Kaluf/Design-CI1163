@@ -22,19 +22,20 @@ config:
   sequence:
     mirrorActors: false
 ---
-%% Diagrama de interação - operação de sistema: acessarPainelCurso(idCurso)
+%% Diagrama de interação - operação de sistema: consultarProgressoCurso(idCurso)
 sequenceDiagram
     actor A as :Aluno
     participant ctrl as :CertificadoController
-    participant cat as :IRepositorioDados
+    participant repo as :IRepositorioDados
     participant a as alunoLogado: Aluno
     participant p as p: Progresso
 
-    A->>+ctrl: acessarPainelCurso(idCurso)
-    ctrl->>+cat: c = buscarCursoPorId(idCurso)
-    cat-->>-ctrl: c
+    A->>+ctrl: consultarProgressoCurso(idCurso)
+    ctrl->>+repo: c = buscarCursoPorId(idCurso)
+    repo-->>-ctrl: c
     ctrl->>+a: p = getProgresso(c)
     a-->>-ctrl: p
-    ctrl->>+p: perc = recalcularPercentual()
+    ctrl->>ctrl: progressoAtual = p
+    ctrl->>+p: perc = getPercentualConcluido()
     p-->>-ctrl: perc
     ctrl-->>-A: dados de c e perc

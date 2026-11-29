@@ -340,7 +340,7 @@
     \passo{A4.1} No passo 9, o progresso do aluno no curso chega a 100\%.
     \passo{A4.2} O sistema oferece a emissão do certificado.
     \passo{A4.3} Se o aluno aceitar, é executado o caso de uso Emitir
-    Certificado de Conclusão, a partir do seu passo 3.
+    Certificado de Conclusão para o curso atual, a partir do seu passo 1.
   \end{passos}
 
   \fluxotitulo{Fluxos de Exceção:}
@@ -438,6 +438,13 @@
     aulas e os exercícios pendentes.
     \passo{E1.3} O fluxo retorna ao passo 1.
   \end{passos}
+
+  \needspace{4\baselineskip}\campo{Pós-Condições}
+  \begin{itens}
+    \item O certificado é emitido, associado ao aluno e salvo no sistema.
+    \item O certificado pode ser baixado ou validado publicamente pelo seu
+    código de validação.
+  \end{itens}
 
   \needspace{4\baselineskip}\campo{Regras de Negócio}
   \begin{itens}
@@ -842,7 +849,7 @@
   \begin{figure}[H]
     \centering
     \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo/interacao-acessarPainelCurso.pdf}
-    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso} (Gerenciar Conteúdo do Curso).}
+    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso}.}
     \label{fig:gerenciar-int-acessar}
   \end{figure}
 
@@ -1179,43 +1186,33 @@
 
   \renewcommand{\arraystretch}{1.3}
   \needspace{10\baselineskip}
-  \subsubsection{Contrato CO23: acessarPainelCurso}
+  \subsubsection{Contrato CO23: consultarProgressoCurso}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
-    Operação & \texttt{acessarPainelCurso(idCurso: int)} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passo 1). \\ \hline
-    Pré-condições & O aluno \textit{a} está logado no sistema; existe um Curso
-    \textit{c} com o \texttt{idCurso} informado; existe uma instância
-    \textit{p} de Progresso associada a \textit{a} e a \textit{c}. \\ \hline
-    Pós-condições & Nenhuma. Trata-se de uma operação de consulta: o sistema
-    apenas exibe os dados de \textit{c} e o progresso de \textit{a}. \\ \hline
+    Operação & \texttt{consultarProgressoCurso(idCurso: int)} \\ \hline
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passo 1); caso de uso Realizar Aula Interativa (fluxo alternativo A4). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado no sistema; existe uma instância \textit{c} de \texttt{Curso} com o \texttt{idCurso} informado; existe uma instância \textit{p} de \texttt{Progresso} associada a \textit{a} e a \textit{c}. \\ \hline
+    Pós-condições & Nenhuma instância de domínio é criada ou modificada; \textit{p} tornou-se o progresso selecionado na sessão (\texttt{progressoAtual}). O sistema exibe os dados de \textit{c} e \textit{p}.percentualConcluido. \\ \hline
   \end{tabular}
 
-  \needspace{16\baselineskip}
+  \needspace{18\baselineskip}
   \subsubsection{Contrato CO24: emitirCertificado}
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{emitirCertificado()} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos
-    2 a 4, fluxo de exceção E1, RN01 e RN02); caso de uso Realizar Aula
-    Interativa (fluxo alternativo A4). \\ \hline
-    Pré-condições & A operação \texttt{acessarPainelCurso} foi executada: o
-    Curso \textit{c} e o Progresso \textit{p} do aluno \textit{a} estão
-    selecionados. \\ \hline
-    Pós-condições & Se \textit{p} indica 100\% de progresso, isto é, todas as
-    aulas de \textit{c} concluídas e todos os exercícios resolvidos com sucesso
-    (RN01):
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos 2 a 4, fluxo de exceção E1, RN01 e RN02). \\ \hline
+    Pré-condições & O aluno \textit{a} está logado; \textit{p} é o progresso de \textit{a} no curso \textit{c} (\texttt{progressoAtual}), selecionado por \texttt{consultarProgressoCurso}. \\ \hline
+    Pós-condições & Se \textit{p} indica 100\% de progresso, isto é, todas as aulas de \textit{c} concluídas e todos os exercícios resolvidos com sucesso (RN01):
     \begin{itemize}[leftmargin=1.2em,itemsep=0pt,topsep=2pt]
-      \item uma instância \textit{cert} de Certificado foi criada;
-      \item \textit{cert} foi associada a \textit{a} (associação Conquista) e a
-      \textit{c};
+      \item uma instância \textit{cert} de \texttt{Certificado} foi criada;
+      \item \textit{cert} foi associada a \textit{a} (associação Conquista) e a \textit{c};
       \item \textit{cert}.dataEmissao recebeu a data atual;
-      \item \textit{cert}.cargaHoraria recebeu a soma das durações das aulas
-      de \textit{c};
-      \item \textit{cert}.tokenValidacao recebeu um código único e rastreável
-      (RN02).
+      \item \textit{cert}.cargaHoraria recebeu a soma das durações das aulas de \textit{c};
+      \item \textit{cert}.tokenValidacao recebeu um código único e rastreável (RN02);
+      \item \textit{cert} tornou-se o certificado selecionado na sessão (\texttt{certificadoAtual});
+      \item os dados de \textit{a} foram salvos.
     \end{itemize}
-    Caso contrário (fluxo E1), nenhuma instância foi criada ou modificada. \\ \hline
+    Caso contrário (fluxo E1), nenhuma instância é criada ou modificada e as pendências de \textit{p} são exibidas. \\ \hline
   \end{tabular}
 
   \needspace{10\baselineskip}
@@ -1223,12 +1220,9 @@
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{baixarCertificado()} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos
-    5 e 6). \\ \hline
-    Pré-condições & Uma instância \textit{cert} de Certificado foi criada pela
-    operação \texttt{emitirCertificado}. \\ \hline
-    Pós-condições & Nenhuma. O arquivo PDF é gerado a partir dos dados de
-    \textit{cert}, que não é alterada. \\ \hline
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (passos 5 e 6). \\ \hline
+    Pré-condições & Uma instância \textit{cert} de \texttt{Certificado} foi emitida por \texttt{emitirCertificado} e está selecionada (\texttt{certificadoAtual}). \\ \hline
+    Pós-condições & Nenhuma. O arquivo PDF é gerado a partir dos dados de \textit{cert}, que não é alterada. \\ \hline
   \end{tabular}
 
   \needspace{10\baselineskip}
@@ -1236,24 +1230,21 @@
   \noindent\begin{tabular}{|>{\bfseries\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{11.4cm}|}
     \hline
     Operação & \texttt{compartilharCertificado()} \\ \hline
-    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (fluxo
-    alternativo A1). \\ \hline
-    Pré-condições & Uma instância \textit{cert} de Certificado foi criada pela
-    operação \texttt{emitirCertificado}. \\ \hline
-    Pós-condições & Nenhuma. O link público de validação é derivado de
-    \textit{cert}.tokenValidacao, que não é alterado. \\ \hline
+    Referências cruzadas & Caso de uso Emitir Certificado de Conclusão (fluxo alternativo A1). \\ \hline
+    Pré-condições & Uma instância \textit{cert} de \texttt{Certificado} foi emitida por \texttt{emitirCertificado} e está selecionada (\texttt{certificadoAtual}). \\ \hline
+    Pós-condições & Nenhuma. O link público de validação é derivado de \textit{cert}.tokenValidacao, que não é alterado. \\ \hline
   \end{tabular}
   \renewcommand{\arraystretch}{1}
 
   % ---------------------------------------------------------------------------
   \subsection{Diagramas de Interação}
 
-  \subsubsection{acessarPainelCurso}
-  % Fonte editável: diagramas/certificado/interacao-acessarPainelCurso.mmd
+  \subsubsection{consultarProgressoCurso}
+  % Fonte editável: diagramas/certificado/interacao-consultarProgressoCurso.mmd
   \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{certificado/interacao-acessarPainelCurso.pdf}
-    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso}.}
+    \includegraphics[width=\textwidth]{certificado/interacao-consultarProgressoCurso.pdf}
+    \caption{Diagrama de interação da operação \texttt{consultarProgressoCurso}.}
     \label{fig:certificado-int-acessar}
   \end{figure}
 
