@@ -1038,5 +1038,84 @@
     Caso contrário (fluxo E1), nenhuma instância foi criada e a ação é bloqueada. \\ \hline
   \end{tabular}
   \renewcommand{\arraystretch}{1}
-  
+
+  % ---------------------------------------------------------------------------
+  \subsection{Diagramas de Interação}
+
+  \subsubsection{acessarPainelCurso}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-acessarPainelCurso.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-acessarPainelCurso.pdf}
+    \caption{Diagrama de interação da operação \texttt{acessarPainelCurso} (Gerenciar Conteúdo do Curso).}
+    \label{fig:gerenciar-int-acessar}
+  \end{figure}
+
+  \subsubsection{selecionarConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-selecionarConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-selecionarConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{selecionarConteudo}.}
+    \label{fig:gerenciar-int-selecionar}
+  \end{figure}
+
+  \subsubsection{editarConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-editarConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-editarConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{editarConteudo}.}
+    \label{fig:gerenciar-int-editar}
+  \end{figure}
+
+  \subsubsection{removerConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-removerConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-removerConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{removerConteudo}.}
+    \label{fig:gerenciar-int-remover}
+  \end{figure}
+
+  \begin{landscape}
+  \subsubsection{confirmarRemocao}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-confirmarRemocao.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-confirmarRemocao.pdf}
+    \caption{Diagrama de interação da operação \texttt{confirmarRemocao}.}
+    \label{fig:gerenciar-int-confirmar}
+  \end{figure}
+  \end{landscape}
+
+  \subsubsection{criarModulo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-criarModulo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-criarModulo.pdf}
+    \caption{Diagrama de interação da operação \texttt{criarModulo}.}
+    \label{fig:gerenciar-int-modulo}
+  \end{figure}
+
+  \subsubsection{adicionarConteudo}
+  % Fonte editável: diagramas/gerenciar-conteudo/interacao-adicionarConteudo.mmd
+  \begin{figure}[H]
+    \centering
+    \includegraphics[width=\linewidth,height=0.8\textheight,keepaspectratio]{gerenciar-conteudo-interacao-adicionarConteudo.pdf}
+    \caption{Diagrama de interação da operação \texttt{adicionarConteudo}.}
+    \label{fig:gerenciar-int-adicionar}
+  \end{figure}
+
+  % ---------------------------------------------------------------------------
+  \subsection{Justificativa dos Padrões GRASP}
+
+  \begin{itemize}[leftmargin=1.5em,itemsep=4pt,topsep=2pt]
+    \item \textbf{Controlador (Controller):} A classe \texttt{CursoController} atua como controlador de caso de uso (\textit{use-case controller}), centralizando o recebimento das operações de sistema do gerenciamento de conteúdo (\texttt{acessarPainelCurso}, \texttt{selecionarConteudo}, \texttt{editarConteudo}, \texttt{removerConteudo}, \texttt{confirmarRemocao}, \texttt{criarModulo} e \texttt{adicionarConteudo}) e coordenando o estado da sessão atual (\texttt{cursoAtual} e \texttt{conteudoAtual}) sem acoplar a interface CLI às regras de negócio.
+    \item \textbf{Criador (Creator):} A classe \texttt{Curso} recebeu a responsabilidade de instanciar \texttt{Modulo} (\texttt{criarModulo}), pois o compõe e detém os dados necessários para a sua inicialização, como a posição do novo módulo no curso. De forma análoga, \texttt{Modulo} instancia o conteúdo (\texttt{criarConteudo}), isto é, \texttt{Aula}, \texttt{Exercicio} e \texttt{MaterialDeApoio}, por agregá-los diretamente no modelo conceitual.
+    \item \textbf{Especialista na Informação (Information Expert):} A classe \texttt{Curso} concentra a localização de conteúdos (\texttt{buscarConteudo}, \texttt{buscarModulo} e \texttt{buscarModuloDe}) e o total de itens avaliáveis (\texttt{getTotalItensAvaliaveis}), pois detém a composição de módulos. A classe \texttt{Progresso} concentra a retirada de referências a conteúdos removidos e o recálculo do percentual (\texttt{removerReferencia} e \texttt{recalcularPercentual}), pois detém os contadores e o histórico de itens concluídos necessários para cumprir a RN03.
+    \item \textbf{Polimorfismo (Polymorphism):} As operações de edição e de criação tratam \texttt{Aula}, \texttt{Exercicio} e \texttt{MaterialDeApoio} por meio do tipo genérico \texttt{Conteudo}, com a operação \texttt{atualizar(dados)} implementada por cada subtipo. Assim, o controlador não precisa de condicionais por tipo e novos tipos de conteúdo podem ser incluídos sem alterá-lo.
+    \item \textbf{Baixo Acoplamento (Low Coupling):} A persistência e a validação de conteúdo são delegadas a \texttt{IRepositorioDados} e a \texttt{ValidadorConteudo}, o que centraliza a RN02 em um único ponto e evita que \texttt{CursoController}, \texttt{Curso} e \texttt{Modulo} dependam de detalhes de armazenamento ou das regras de moderação.
+  \end{itemize}
+
 \end{document}

@@ -1,0 +1,48 @@
+---
+config:
+  theme: base
+  themeVariables:
+    primaryColor: "#ffffff"
+    primaryBorderColor: "#000000"
+    primaryTextColor: "#000000"
+    lineColor: "#000000"
+    actorBkg: "#ffffff"
+    actorBorder: "#000000"
+    actorTextColor: "#000000"
+    actorLineColor: "#000000"
+    signalColor: "#000000"
+    signalTextColor: "#000000"
+    labelBoxBkgColor: "#ffffff"
+    labelBoxBorderColor: "#000000"
+    labelTextColor: "#000000"
+    loopTextColor: "#000000"
+    activationBkgColor: "#ffffff"
+    activationBorderColor: "#000000"
+  themeCSS: ".actor-line{stroke-dasharray:6 4;stroke-width:1px;} .loopLine{stroke-width:1px;} .messageLine0,.messageLine1{stroke-width:1px;}"
+  sequence:
+    mirrorActors: false
+---
+sequenceDiagram
+    %% Diagrama de interação - operação de sistema: criarModulo(titulo, descricao)
+    actor P as :Professor
+    participant ctrl as :CursoController
+    participant val as :ValidadorConteudo
+    participant c as cursoAtual: Curso
+    participant repo as :IRepositorioDados
+
+    P->>+ctrl: criarModulo(titulo, descricao)
+    ctrl->>+val: aprovado = validar(titulo)
+    val-->>-ctrl: aprovado
+    alt aprovado
+        ctrl->>+c: m = criarModulo(titulo, descricao)
+        create participant m as m: Modulo
+        c->>m: «create» Modulo(titulo, descricao, ordemNoCurso)
+        c->>c: adicionarModulo(m)
+        c-->>-ctrl: m
+        ctrl->>+repo: salvarCurso(cursoAtual)
+        repo-->>-ctrl: void
+        ctrl-->>P: módulo m criado
+    else reprovado na validação
+        ctrl-->>P: erro (RegraNegocioException)
+    end
+    deactivate ctrl
