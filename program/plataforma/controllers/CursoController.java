@@ -2,153 +2,115 @@ package plataforma.controllers;
 
 import java.util.List;
 
-import plataforma.domain.*;
+import plataforma.domain.Aluno;
+import plataforma.domain.Conteudo;
+import plataforma.domain.Curso;
+import plataforma.domain.Dados;
+import plataforma.domain.Modulo;
+import plataforma.domain.Professor;
 import plataforma.exceptions.RegraNegocioException;
 import plataforma.repository.IRepositorioDados;
 import plataforma.services.ValidadorConteudo;
 
+/** Controlador dos casos de uso Criação de Curso e Gerenciar Conteúdo do Curso. */
 public class CursoController {
-    private final IRepositorioDados repo;
+    private final IRepositorioDados repositorio;
     private final ValidadorConteudo validador;
+    private final Aluno alunoLogado;
+    private Curso cursoAtual;
+    private Conteudo conteudoAtual;
 
-    public CursoController(IRepositorioDados repo, ValidadorConteudo validador) {
-        this.repo = repo;
+    public CursoController(IRepositorioDados repositorio, ValidadorConteudo validador, Aluno alunoLogado) {
+        this.repositorio = repositorio;
         this.validador = validador;
+        this.alunoLogado = alunoLogado;
     }
 
-    private void verificarCriador(Aluno usuario, Curso curso) throws RegraNegocioException {
-        if (curso == null) {
-            throw new RegraNegocioException("Curso não encontrado.");
-        }
-        if (curso.getIdProfessor() != usuario.getIdDoUsuario()) {
-            throw new RegraNegocioException("RN01: Apenas o criador do curso pode alterar seu conteúdo.");
-        }
-    }
+    // ------------------------------------------------------------ Criação de Curso
 
-    public Curso criarCurso(Aluno usuario, String titulo, String descricao,
-                            List<String> linguagens, int nivel, String cargaHoraria) throws RegraNegocioException {
-        validador.validar(titulo);
-        validador.validar(descricao);
-
-        int novoId = repo.listarCursos().size() + 1;
-        usuario.promoverAProfessor("Desenvolvimento de Software", "");
-        Curso curso = new Curso(novoId, usuario.getIdDoUsuario(), titulo.trim(), descricao.trim(),
-                                linguagens, nivel, cargaHoraria);
-
-        repo.salvarUsuario(usuario);
-        repo.salvarCurso(curso);
-        return curso;
-    }
-
-    public Modulo adicionarModulo(Aluno usuario, int idCurso, String titulo, String descricao) throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        verificarCriador(usuario, curso);
-        validador.validar(titulo);
-
-        int novoId = curso.getModulos().size() + (idCurso * 10) + 1;
-        Modulo modulo = new Modulo(novoId, titulo.trim(), curso.getModulos().size() + 1, descricao.trim());
-        curso.adicionarModulo(modulo);
-        repo.salvarCurso(curso);
-        return modulo;
-    }
-
-    public Aula adicionarAula(Aluno usuario, int idCurso, int idModulo, String titulo,
-                              String videoUrl, String duracao, String transcricao, String resumo) throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        verificarCriador(usuario, curso);
-        validador.validar(titulo);
-        validador.validar(resumo);
-
-        Modulo modulo = curso.buscarModulo(idModulo);
-        if (modulo == null) {
-            throw new RegraNegocioException("Módulo não encontrado.");
-        }
-
-        int novoId = 100 + repo.listarCursos().stream().mapToInt(c -> c.listarTodasAulas().size()).sum() + 1;
-        Aula aula = new Aula(novoId, titulo.trim(), videoUrl, duracao, transcricao, resumo.trim(), true);
-        modulo.adicionarAula(aula);
-        repo.salvarCurso(curso);
-        return aula;
-    }
-
-    public Exercicio adicionarExercicio(Aluno usuario, int idCurso, int idModulo, String enunciado,
-                                        String codigoApoio, int dificuldade, String entrada, String saida) throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        verificarCriador(usuario, curso);
-        validador.validar(enunciado);
-
-        Modulo modulo = curso.buscarModulo(idModulo);
-        if (modulo == null) {
-            throw new RegraNegocioException("Módulo não encontrado.");
-        }
-
-        int novoId = 200 + repo.listarCursos().stream().mapToInt(c -> c.listarTodosExercicios().size()).sum() + 1;
-        Exercicio ex = new Exercicio(novoId, enunciado.trim(), codigoApoio, dificuldade, entrada, saida);
-        modulo.adicionarExercicio(ex);
-        repo.salvarCurso(curso);
-        return ex;
-    }
-
-    public MaterialDeApoio adicionarMaterial(Aluno usuario, int idCurso, int idModulo, String nomeArquivo, String tipo)
+    /** CO6 (passos 1 e 2 e E1). */
+    public Curso criarCurso(String titulo, String descricao, String[] linguagens, int nivelDificuldade)
             throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        verificarCriador(usuario, curso);
-        validador.validar(nomeArquivo);
-
-        Modulo modulo = curso.buscarModulo(idModulo);
-        if (modulo == null) {
-            throw new RegraNegocioException("Módulo não encontrado.");
+        boolean valido = validarDados(titulo, descricao, linguagens, nivelDificuldade);
+        if (!valido) {
+            throw new RegraNegocioException("E1: dados do curso inválidos ou ausentes "
+                + "(título, descrição e linguagens são obrigatórios; nível de 1 a 5).");
         }
-
-        int novoId = 300 + modulo.getMateriais().size() + 1;
-        MaterialDeApoio mat = new MaterialDeApoio(
-            novoId, nomeArquivo.trim(), "https://plataforma.edu/materiais/" + nomeArquivo.trim(), tipo.toUpperCase()
-        );
-        modulo.adicionarMaterial(mat);
-        repo.salvarCurso(curso);
-        return mat;
+        Professor p = alunoLogado.ativarPerfilProfessor();
+        Curso c = p.criarCurso(titulo.trim(), descricao.trim(), linguagens, nivelDificuldade);
+        repositorio.salvarCurso(c);
+        repositorio.salvarUsuario(alunoLogado);
+        return c;
     }
 
-    public void editarAula(Aluno usuario, int idCurso, int idAula, String novoTitulo, String novoResumo)
-            throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        verificarCriador(usuario, curso);
-        validador.validar(novoTitulo);
-        validador.validar(novoResumo);
-
-        Aula aula = curso.buscarAula(idAula);
-        if (aula == null) {
-            throw new RegraNegocioException("Aula não encontrada.");
+    private boolean validarDados(String titulo, String descricao, String[] linguagens, int nivelDificuldade) {
+        if (titulo == null || titulo.isBlank() || descricao == null || descricao.isBlank()) return false;
+        if (linguagens == null || linguagens.length == 0) return false;
+        for (String l : linguagens) {
+            if (l == null || l.isBlank()) return false;
         }
-        aula.setTitulo(novoTitulo.trim());
-        aula.setResumo(novoResumo.trim());
-        repo.salvarCurso(curso);
+        return nivelDificuldade >= 1 && nivelDificuldade <= 5;
     }
 
-    public void removerAula(Aluno usuario, int idCurso, int idAula) throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        verificarCriador(usuario, curso);
+    // ------------------------------------------------------------ Gerenciar Conteúdo do Curso
 
-        boolean removida = false;
-        for (Modulo m : curso.getModulos()) {
-            if (m.getAulas().removeIf(a -> a.getIdAula() == idAula)) {
-                removida = true;
-                break;
-            }
-        }
-        if (!removida) {
-            throw new RegraNegocioException("Aula não encontrada.");
-        }
-        repo.salvarCurso(curso);
+    /** CO7 (passo 1). Pré-condição: o curso foi criado pelo aluno logado. */
+    public List<Modulo> acessarPainelCurso(int idCurso) {
+        Curso c = exigir(repositorio.buscarCursoPorId(idCurso), "Curso não encontrado.");
+        cursoAtual = c;
+        return c.getModulos();
+    }
 
-        // RN03: Atualiza progresso sem corromper os demais itens concluídos dos alunos
-        int totalItens = curso.getTotalItensAvaliaveis();
-        for (Aluno a : repo.listarUsuarios()) {
-            Progresso p = a.getProgresso(idCurso);
-            if (p != null) {
-                p.removerAulaReferencia(idAula, totalItens);
-                repo.salvarUsuario(a);
-            }
+    /** CO8 (passo 2). */
+    public Conteudo selecionarConteudo(int idConteudo, String tipo) {
+        Conteudo x = exigir(cursoAtual().buscarConteudo(idConteudo, tipo), "Conteúdo não encontrado.");
+        conteudoAtual = x;
+        return x;
+    }
+
+    /** CO9 (passos 3 e 4, E1 e RN01). */
+    public void editarConteudo(Dados novosDados) throws RegraNegocioException {
+        exigir(conteudoAtual, "Nenhum conteúdo selecionado.");
+        boolean aprovado = validador.validar(novosDados);
+        if (!aprovado) {
+            throw new RegraNegocioException("E1: conteúdo reprovado na validação automática (RN01).");
         }
+        conteudoAtual.atualizar(novosDados);
+        repositorio.salvarCurso(cursoAtual);
+    }
+
+    /** CO10 (A1). */
+    public void removerConteudo(int idConteudo, String tipo) {
+        Conteudo x = exigir(cursoAtual().buscarConteudo(idConteudo, tipo), "Conteúdo não encontrado.");
+        cursoAtual.removerConteudo(x);
+        repositorio.salvarCurso(cursoAtual);
+    }
+
+    /** CO11 (A2). */
+    public Modulo criarModulo(String titulo, String descricao) {
+        Modulo m = cursoAtual().criarModulo(titulo, descricao);
+        repositorio.salvarCurso(cursoAtual);
+        return m;
+    }
+
+    /** CO12 (A2, passo 4, E1 e RN01). */
+    public Conteudo adicionarConteudo(int idModulo, String tipo, Dados dados) throws RegraNegocioException {
+        boolean aprovado = validador.validar(dados);
+        if (!aprovado) {
+            throw new RegraNegocioException("E1: conteúdo reprovado na validação automática (RN01).");
+        }
+        Modulo m = exigir(cursoAtual().buscarModulo(idModulo), "Módulo não encontrado.");
+        Conteudo x = m.criarConteudo(tipo, dados);
+        repositorio.salvarCurso(cursoAtual);
+        return x;
+    }
+
+    private Curso cursoAtual() {
+        return exigir(cursoAtual, "Nenhum curso selecionado.");
+    }
+
+    private static <T> T exigir(T valor, String mensagem) {
+        if (valor == null) throw new IllegalArgumentException(mensagem);
+        return valor;
     }
 }

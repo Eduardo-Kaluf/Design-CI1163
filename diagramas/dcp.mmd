@@ -41,7 +41,6 @@ classDiagram
         +selecionarConteudo(idConteudo: int, tipo: String) Conteudo
         +editarConteudo(novosDados: Dados) void
         +removerConteudo(idConteudo: int, tipo: String) void
-        +confirmarRemocao() void
         +criarModulo(titulo: String, descricao: String) Modulo
         +adicionarConteudo(idModulo: int, tipo: String, dados: Dados) Conteudo
         -validarDados(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) boolean
@@ -53,7 +52,6 @@ classDiagram
         -cursoAtual : Curso
         -aulaAtual : Aula
         -progressoAtual : Progresso
-        -velocidadeVideo : float
         +listarCursos() List~Curso~
         +selecionarCurso(idCurso: int) List~Modulo~
         +selecionarAula(idAula: int) Aula
@@ -61,7 +59,6 @@ classDiagram
         +resolverExercicio(idExercicio: int, codigoSolucao: String, linguagem: String) ResultadoExercicio
         +favoritarAula() Favorito
         +criarAnotacao(conteudo: String, timestampMaterial: Time) Anotacao
-        +ajustarVelocidadeVideo(velocidade: float) float
         +concluirAula() StatusConclusao
     }
     class CertificadoController {
@@ -72,7 +69,6 @@ classDiagram
         +consultarProgressoCurso(idCurso: int) Progresso
         +emitirCertificado() Certificado
         +baixarCertificado() Arquivo
-        +compartilharCertificado() String
     }
 
     %% ------------------------------------------------ serviços e repositório
@@ -88,7 +84,6 @@ classDiagram
         +listarCursos() List~Curso~
         +buscarCursoPorId(idCurso: int) Curso
         +salvarCurso(c: Curso) void
-        +listarUsuarios() List~Aluno~
         +salvarUsuario(a: Aluno) void
     }
     class ICompiladorIntegrado {
@@ -160,7 +155,6 @@ classDiagram
         +adicionarAnotacao(aula: Aula, conteudo: String, timestampMaterial: Time) Anotacao
         +adicionarCertificado(cert: Certificado) void
         +ativarPerfilProfessor() Professor
-        +ehCriadorDe(c: Curso) boolean
     }
     class Professor {
         +especialidade : String
@@ -168,7 +162,6 @@ classDiagram
         +Professor()
         +criarCurso(titulo: String, descricao: String, linguagens: String[], nivelDificuldade: int) Curso
         +adicionarCursoCoordenado(c: Curso) void
-        +coordena(c: Curso) boolean
     }
     class Curso {
         #idCurso : int
@@ -186,7 +179,6 @@ classDiagram
         +criarModulo(titulo: String, descricao: String) Modulo
         +adicionarModulo(m: Modulo) void
         +removerConteudo(x: Conteudo) void
-        +getTotalItensAvaliaveis() int
         +calcularCargaHoraria() Time
     }
     class Modulo {
@@ -213,8 +205,6 @@ classDiagram
         +duracao : Time
         +transcricao : String
         +resumo : String
-        -disponivel : boolean
-        +isDisponivel() boolean
         +atualizar(dados: Dados) void
     }
     class Exercicio {
@@ -242,9 +232,7 @@ classDiagram
         +getPercentualConcluido() float
         +recalcularPercentual() float
         +estaCompleto() boolean
-        +listarPendencias() List~String~
         +emitirCertificado() Certificado
-        +removerReferencia(x: Conteudo) void
     }
     class Anotacao {
         #idAnotacao : int
@@ -265,7 +253,6 @@ classDiagram
         +Certificado(aluno: Aluno, curso: Curso, cargaHoraria: Time)
         -gerarTokenValidacao() String
         +gerarPDF() Arquivo
-        +gerarLinkValidacao() String
     }
 
     %% ------------------------------------------------ relacionamentos

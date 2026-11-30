@@ -7,11 +7,11 @@ public class Favorito implements Serializable {
     private static final long serialVersionUID = 1L;
 
     protected int idFavorito;
-    private Aula aula;
     public LocalDate dataDeAdicao;
+    private final Aula aula;
 
-    public Favorito(int idFavorito, Aula aula, LocalDate dataDeAdicao) {
-        this.idFavorito = idFavorito;
+    public Favorito(Aula aula, LocalDate dataDeAdicao) {
+        this.idFavorito = Identificador.proximo();
         this.aula = aula;
         this.dataDeAdicao = dataDeAdicao;
     }

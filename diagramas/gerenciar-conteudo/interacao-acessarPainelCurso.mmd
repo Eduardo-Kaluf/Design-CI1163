@@ -23,28 +23,16 @@ config:
     mirrorActors: false
 ---
 sequenceDiagram
+    %% Diagrama de interação - operação de sistema: acessarPainelCurso(idCurso)
     actor P as :Professor
     participant ctrl as :CursoController
     participant repo as :IRepositorioDados
-    participant a as alunoLogado: Aluno
-    participant prof as perfilProfessor: Professor
     participant c as c: Curso
 
     P->>+ctrl: acessarPainelCurso(idCurso)
     ctrl->>+repo: c = buscarCursoPorId(idCurso)
     repo-->>-ctrl: c
-    ctrl->>+a: criador = ehCriadorDe(c)
-    opt perfilProfessor != null
-        a->>+prof: coordena(c)
-        prof-->>-a: coordena
-    end
-    a-->>-ctrl: criador
-    alt criador
-        ctrl->>+c: modulos = getModulos()
-        c-->>-ctrl: modulos
-        ctrl->>ctrl: cursoAtual = c
-        ctrl-->>P: estrutura de c (módulos e conteúdos)
-    else E2 - usuário não é o criador (RN01)
-        ctrl-->>P: erro (RegraNegocioException)
-    end
-    deactivate ctrl
+    ctrl->>ctrl: cursoAtual = c
+    ctrl->>+c: modulos = getModulos()
+    c-->>-ctrl: modulos
+    ctrl-->>-P: estrutura de c (módulos e conteúdos)

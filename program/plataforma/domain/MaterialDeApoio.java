@@ -1,8 +1,6 @@
 package plataforma.domain;
 
-import java.io.Serializable;
-
-public class MaterialDeApoio implements Serializable {
+public class MaterialDeApoio implements Conteudo {
     private static final long serialVersionUID = 1L;
 
     protected int idMaterial;
@@ -10,11 +8,16 @@ public class MaterialDeApoio implements Serializable {
     public String urlDownload;
     public String tipoArquivo;
 
-    public MaterialDeApoio(int idMaterial, String nomeArquivo, String urlDownload, String tipoArquivo) {
-        this.idMaterial = idMaterial;
-        this.nomeArquivo = nomeArquivo;
-        this.urlDownload = urlDownload;
-        this.tipoArquivo = tipoArquivo;
+    public MaterialDeApoio(Dados dados) {
+        this.idMaterial = Identificador.proximo();
+        atualizar(dados);
+    }
+
+    @Override
+    public void atualizar(Dados dados) {
+        if (dados.tem("nomeArquivo")) nomeArquivo = dados.get("nomeArquivo");
+        if (dados.tem("urlDownload")) urlDownload = dados.get("urlDownload");
+        if (dados.tem("tipoArquivo")) tipoArquivo = dados.get("tipoArquivo").toUpperCase();
     }
 
     public int getIdMaterial() {

@@ -1,19 +1,25 @@
 package plataforma.controllers;
 
 public class StatusConclusao {
-    private final double percentual;
-    private final boolean certificadoDisponivel;
+    private final boolean aulaConcluida;
+    private final boolean cursoConcluido;
+    private final float percentualConcluido;
 
-    public StatusConclusao(double percentual, boolean certificadoDisponivel) {
-        this.percentual = percentual;
-        this.certificadoDisponivel = certificadoDisponivel;
+    public StatusConclusao(boolean aulaConcluida, boolean cursoConcluido, float percentualConcluido) {
+        this.aulaConcluida = aulaConcluida;
+        this.cursoConcluido = cursoConcluido;
+        this.percentualConcluido = percentualConcluido;
     }
 
-    public double getPercentual() {
-        return percentual;
+    public boolean isAulaConcluida() {
+        return aulaConcluida;
     }
 
-    public boolean isCertificadoDisponivel() {
-        return certificadoDisponivel;
+    public boolean isCursoConcluido() {
+        return cursoConcluido;
+    }
+
+    public float getPercentualConcluido() {
+        return percentualConcluido;
     }
 }

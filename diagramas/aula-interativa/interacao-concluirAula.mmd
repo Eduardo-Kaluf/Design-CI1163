@@ -41,7 +41,7 @@ sequenceDiagram
     create participant status as status: StatusConclusao
     Ctrl->>status: «create» StatusConclusao(true, completo, percentual)
 
-    alt A4 - completo
+    alt A3 - completo
         Ctrl-->>Aluno: status (100%, oferta de emissão do certificado)
     else progresso inferior a 100%
         Ctrl-->>Aluno: status (aula concluída e progresso atualizado)

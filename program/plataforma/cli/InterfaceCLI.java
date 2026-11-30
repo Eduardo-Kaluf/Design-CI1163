@@ -1,492 +1,525 @@
 package plataforma.cli;
 
+import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.Scanner;
-import plataforma.controllers.PlataformaFacade;
+
+import plataforma.controllers.AulaController;
+import plataforma.controllers.AuthController;
+import plataforma.controllers.CertificadoController;
+import plataforma.controllers.CursoController;
 import plataforma.controllers.StatusConclusao;
-import plataforma.domain.*;
-import plataforma.exceptions.*;
+import plataforma.domain.Aluno;
+import plataforma.domain.Anotacao;
+import plataforma.domain.Arquivo;
+import plataforma.domain.Aula;
+import plataforma.domain.Certificado;
+import plataforma.domain.Conteudo;
+import plataforma.domain.Curso;
+import plataforma.domain.Dados;
+import plataforma.domain.Exercicio;
+import plataforma.domain.Favorito;
+import plataforma.domain.MaterialDeApoio;
+import plataforma.domain.Modulo;
+import plataforma.domain.Professor;
+import plataforma.domain.Progresso;
+import plataforma.exceptions.AutenticacaoException;
+import plataforma.exceptions.RegraNegocioException;
+import plataforma.repository.IRepositorioDados;
+import plataforma.services.ICompiladorIntegrado;
 import plataforma.services.ResultadoExecucao;
 import plataforma.services.ResultadoExercicio;
+import plataforma.services.ValidadorConteudo;
 
+/** Camada de apresentação: conduz os atores pelos fluxos dos casos de uso. */
 public class InterfaceCLI {
-    private final PlataformaFacade facade;
-    private final Scanner scanner;
-    private Aluno usuarioLogado;
+    private static final String PASTA_CERTIFICADOS = "certificados";
 
-    public InterfaceCLI(PlataformaFacade facade) {
-        this.facade = facade;
-        this.scanner = new Scanner(System.in);
-        this.usuarioLogado = null;
-    }
+    private final Scanner scanner = new Scanner(System.in);
+    private final IRepositorioDados repositorio;
+    private final ICompiladorIntegrado compilador;
+    private final AuthController authController;
 
-    private int lerInt(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String linha = scanner.nextLine().trim();
-            try {
-                return Integer.parseInt(linha);
-            } catch (NumberFormatException e) {
-                System.out.println("[AVISO] Digite um número inteiro válido.");
-            }
-        }
-    }
+    private Aluno alunoLogado;
+    private CursoController cursoController;
+    private AulaController aulaController;
+    private CertificadoController certificadoController;
 
-    private double lerDouble(String prompt) {
-        while (true) {
-            System.out.print(prompt);
-            String linha = scanner.nextLine().trim().replace(",", ".");
-            try {
-                return Double.parseDouble(linha);
-            } catch (NumberFormatException e) {
-                System.out.println("[AVISO] Digite um número decimal válido (ex: 1.5).");
-            }
-        }
-    }
-
-    private String lerBlocoCodigo() {
-        System.out.println("Digite o código (escreva 'FIM' sozinho em uma linha para executar):");
-        StringBuilder sb = new StringBuilder();
-        while (true) {
-            String linha = scanner.nextLine();
-            if (linha.trim().equals("FIM")) {
-                break;
-            }
-            sb.append(linha).append("\n");
-        }
-        return sb.toString();
+    public InterfaceCLI(IRepositorioDados repositorio, ICompiladorIntegrado compilador, AuthController authController) {
+        this.repositorio = repositorio;
+        this.compilador = compilador;
+        this.authController = authController;
     }
 
     public void iniciar() {
         while (true) {
-            if (usuarioLogado == null) {
-                exibirMenuVisitante();
-            } else {
-                exibirMenuPrincipal();
+            if (alunoLogado == null) menuVisitante();
+            else menuPrincipal();
+        }
+    }
+
+    // ================================================================ visitante
+
+    private void menuVisitante() {
+        titulo("PLATAFORMA DE ENSINO DE PROGRAMAÇÃO");
+        System.out.println("1. Realizar cadastro");
+        System.out.println("2. Realizar login");
+        System.out.println("0. Sair");
+        switch (lerInt("> ")) {
+            case 1 -> realizarCadastro();
+            case 2 -> realizarLogin();
+            case 0 -> sair();
+            default -> System.out.println("Opção inválida.");
+        }
+    }
+
+    private void realizarCadastro() {
+        titulo("REALIZAR CADASTRO");
+        authController.informarNome(lerTexto("Nome: "));
+        while (true) {
+            try {
+                authController.informarEmail(lerTexto("E-mail: "));
+                break;
+            } catch (AutenticacaoException e) {
+                erro(e.getMessage());
+                if (!confirmar("Tentar outro e-mail?")) return;
             }
         }
-    }
-
-    private void exibirMenuVisitante() {
-        System.out.println("\n==============================================");
-        System.out.println(" PLATAFORMA DE ENSINO DE PROGRAMAÇÃO (VISITANTE)");
-        System.out.println("==============================================");
-        System.out.println("1. Realizar cadastro (UC 1.2)");
-        System.out.println("2. Realizar login (UC 1.3)");
-        System.out.println("3. Validar certificado por código público (UC 1.7 A1)");
-        System.out.println("0. Sair");
-        int op = lerInt("> ");
-
-        switch (op) {
-            case 1:
-                fluxoCadastro();
-                break;
-            case 2:
-                fluxoLogin();
-                break;
-            case 3:
-                System.out.print("Código de validação do certificado: ");
-                String token = scanner.nextLine();
-                Certificado c = facade.validarCertificadoPublico(token);
-                if (c != null) {
-                    System.out.println("\n[CERTIFICADO AUTÊNTICO]");
-                    System.out.println("Aluno: " + c.getNomeAluno() + " | Curso: " + c.getTituloCurso()
-                            + " | Carga: " + c.getCargaHoraria() + " | Emissão: " + c.getDataEmissao());
-                } else {
-                    System.out.println("\n[INVÁLIDO] Certificado não encontrado.");
-                }
-                break;
-            case 0:
-                System.out.println("Encerrando sistema...");
-                System.exit(0);
-                break;
-            default:
-                System.out.println("Opção inválida.");
-        }
-    }
-
-    private void fluxoCadastro() {
-        System.out.println("\n--- REALIZAR CADASTRO (UC 1.2) ---");
-        System.out.print("Nome completo: ");
-        String nome = scanner.nextLine();
-        int idade = lerInt("Idade: ");
         while (true) {
-            System.out.print("E-mail: ");
-            String email = scanner.nextLine();
-            System.out.print("Senha (>8 chars, letra, número e símbolo): ");
-            String senha = scanner.nextLine();
             try {
-                Aluno novo = facade.cadastrar(nome, email, senha, idade);
-                System.out.println("\nCadastro realizado para " + novo.getNome() + "! Faça login para acessar.");
+                authController.informarSenha(lerTexto("Senha (mais de 8 caracteres, com letra, número e símbolo): "));
+                System.out.println("\nConta criada! Faça login para acessar a plataforma.");
                 return;
             } catch (AutenticacaoException e) {
-                System.out.println("\n[ERRO] " + e.getMessage());
-                System.out.print("Tentar novamente? (s/n): ");
-                if (!scanner.nextLine().trim().equalsIgnoreCase("s")) {
-                    return;
-                }
+                erro(e.getMessage());
+                if (!confirmar("Tentar outra senha?")) return;
             }
         }
     }
 
-    private void fluxoLogin() {
-        System.out.println("\n--- REALIZAR LOGIN (UC 1.3) ---");
-        System.out.println("(Conta de teste: aluno@ufpr.br / Senha@1234)");
-        System.out.print("E-mail: ");
-        String email = scanner.nextLine();
-        System.out.print("Senha: ");
-        String senha = scanner.nextLine();
-        try {
-            usuarioLogado = facade.login(email, senha);
-            System.out.println("\nBem-vindo(a), " + usuarioLogado.getNome() + "!");
-        } catch (AutenticacaoException e) {
-            System.out.println("\n[ERRO] " + e.getMessage());
-        }
-    }
-
-    private void exibirMenuPrincipal() {
-        String papel = usuarioLogado.isProfessor() ? "Aluno / Professor" : "Aluno";
-        System.out.println("\n==============================================");
-        System.out.println(" MENU PRINCIPAL — " + usuarioLogado.getNome() + " (" + papel + ")");
-        System.out.println("==============================================");
-        System.out.println("1. Realizar Aula Interativa (UC 1.6)");
-        System.out.println("2. Criar Curso (UC 1.4)");
-        System.out.println("3. Gerenciar Conteúdo de Curso (UC 1.5)");
-        System.out.println("4. Emitir Certificado de Conclusão (UC 1.7)");
-        System.out.println("5. Meu Progresso, Anotações e Favoritos");
-        System.out.println("9. Logout");
-        System.out.println("0. Sair");
-        int op = lerInt("> ");
-
-        switch (op) {
-            case 1:
-                fluxoAulaInterativa();
-                break;
-            case 2:
-                fluxoCriarCurso();
-                break;
-            case 3:
-                fluxoGerenciarCurso();
-                break;
-            case 4:
-                fluxoEmitirCertificado();
-                break;
-            case 5:
-                exibirPainelAluno();
-                break;
-            case 9:
-                usuarioLogado = null;
-                System.out.println("Logout realizado.");
-                break;
-            case 0:
-                System.exit(0);
-                break;
-            default:
-                System.out.println("Opção inválida.");
-        }
-    }
-
-    private void fluxoCriarCurso() {
-        System.out.println("\n--- CRIAÇÃO DE CURSO (UC 1.4) ---");
-        System.out.print("Título do curso: ");
-        String titulo = scanner.nextLine();
-        System.out.print("Descrição: ");
-        String desc = scanner.nextLine();
-        System.out.print("Linguagens (separadas por vírgula): ");
-        List<String> langs = Arrays.asList(scanner.nextLine().split(","));
-        int nivel = lerInt("Nível de dificuldade (1 a 5): ");
-        System.out.print("Carga horária (ex: 12h): ");
-        String carga = scanner.nextLine();
-
-        try {
-            Curso curso = facade.criarCurso(usuarioLogado, titulo, desc, langs, nivel, carga);
-            System.out.println("\nCurso [" + curso.getIdCurso() + "] '" + curso.getTitulo() + "' criado! Você é o professor.");
-            System.out.print("Deseja adicionar conteúdo agora (UC 1.5)? (s/n): ");
-            if (scanner.nextLine().trim().equalsIgnoreCase("s")) {
-                gerenciarCursoEspecifico(curso.getIdCurso());
-            }
-            if (!curso.temConteudo()) {
-                System.out.println("\n[AVISO RN01] O curso está vazio e será removido em 7 dias se permanecer sem conteúdo.");
-            }
-        } catch (RegraNegocioException e) {
-            System.out.println("\n[ERRO] " + e.getMessage());
-        }
-    }
-
-    private void fluxoGerenciarCurso() {
-        System.out.println("\n--- CURSOS CADASTRADOS ---");
-        for (Curso c : facade.listarCursosDisponiveis()) {
-            String dono = c.getIdProfessor() == usuarioLogado.getIdDoUsuario() ? " [SEU CURSO]" : "";
-            System.out.println("[" + c.getIdCurso() + "] " + c.getTitulo() + dono);
-        }
-        int idCurso = lerInt("ID do curso para gerenciar: ");
-        gerenciarCursoEspecifico(idCurso);
-    }
-
-    private void gerenciarCursoEspecifico(int idCurso) {
-        Curso curso;
-        try {
-            curso = facade.selecionarCurso(idCurso);
-        } catch (RegraNegocioException e) {
-            System.out.println("[ERRO] " + e.getMessage());
-            return;
-        }
-        if (curso.getIdProfessor() != usuarioLogado.getIdDoUsuario()) {
-            System.out.println("[ERRO RN01] Apenas o criador do curso pode gerenciar seu conteúdo.");
-            return;
-        }
-
+    private void realizarLogin() {
+        titulo("REALIZAR LOGIN");
+        System.out.println("(conta de exemplo: aluno@ufpr.br / Senha@1234)");
+        authController.informarEmailLogin(lerTexto("E-mail: "));
         while (true) {
-            System.out.println("\n--- GERENCIANDO CURSO: " + curso.getTitulo() + " ---");
-            for (Modulo m : curso.getModulos()) {
-                System.out.println("  Módulo [" + m.getIdModulo() + "] " + m.getTitulo());
-                for (Aula a : m.getAulas()) {
-                    System.out.println("    * Aula [" + a.getIdAula() + "]: " + a.getTitulo());
-                }
-            }
-            System.out.println("\n1. Adicionar Módulo");
-            System.out.println("2. Adicionar Aula");
-            System.out.println("3. Adicionar Exercício");
-            System.out.println("4. Adicionar Material de Apoio");
-            System.out.println("5. Editar Aula");
-            System.out.println("6. Remover Aula (com confirmação - A1)");
-            System.out.println("0. Voltar");
-            int op = lerInt("> ");
-
             try {
-                if (op == 1) {
-                    System.out.print("Título do módulo: ");
-                    String t = scanner.nextLine();
-                    System.out.print("Descrição: ");
-                    String d = scanner.nextLine();
-                    facade.adicionarModulo(usuarioLogado, idCurso, t, d);
-                    System.out.println("Módulo adicionado.");
-                } else if (op == 2) {
-                    int idMod = lerInt("ID do módulo: ");
-                    System.out.print("Título da aula: ");
-                    String t = scanner.nextLine();
-                    System.out.print("URL do vídeo: ");
-                    String url = scanner.nextLine();
-                    System.out.print("Duração (ex: 10:00): ");
-                    String dur = scanner.nextLine();
-                    System.out.print("Transcrição: ");
-                    String tr = scanner.nextLine();
-                    System.out.print("Resumo: ");
-                    String res = scanner.nextLine();
-                    facade.adicionarAula(usuarioLogado, idCurso, idMod, t, url, dur, tr, res);
-                    System.out.println("Aula validada e publicada!");
-                } else if (op == 3) {
-                    int idMod = lerInt("ID do módulo: ");
-                    System.out.print("Enunciado: ");
-                    String en = scanner.nextLine();
-                    System.out.print("Código de apoio: ");
-                    String ap = scanner.nextLine();
-                    int dif = lerInt("Dificuldade (1-5): ");
-                    System.out.print("Entrada de teste (use \\n para quebra): ");
-                    String ent = scanner.nextLine().replace("\\n", "\n");
-                    System.out.print("Saída esperada: ");
-                    String sai = scanner.nextLine();
-                    facade.adicionarExercicio(usuarioLogado, idCurso, idMod, en, ap, dif, ent, sai);
-                    System.out.println("Exercício adicionado!");
-                } else if (op == 4) {
-                    int idMod = lerInt("ID do módulo: ");
-                    System.out.print("Nome do arquivo (ex: apostila.pdf): ");
-                    String arq = scanner.nextLine();
-                    System.out.print("Tipo (PDF/ZIP): ");
-                    String tipo = scanner.nextLine();
-                    facade.adicionarMaterial(usuarioLogado, idCurso, idMod, arq, tipo);
-                    System.out.println("Material de apoio adicionado!");
-                } else if (op == 5) {
-                    int idAula = lerInt("ID da aula a editar: ");
-                    System.out.print("Novo título: ");
-                    String nt = scanner.nextLine();
-                    System.out.print("Novo resumo: ");
-                    String nr = scanner.nextLine();
-                    facade.editarAula(usuarioLogado, idCurso, idAula, nt, nr);
-                    System.out.println("Aula editada sem corromper progresso (RN03).");
-                } else if (op == 6) {
-                    int idAula = lerInt("ID da aula a remover: ");
-                    System.out.print("Confirma remoção da aula? (s/n): ");
-                    if (scanner.nextLine().trim().equalsIgnoreCase("s")) {
-                        facade.removerAula(usuarioLogado, idCurso, idAula);
-                        System.out.println("Aula removida e progresso recalculado (RN03).");
-                    }
-                } else if (op == 0) {
-                    break;
-                }
-            } catch (RegraNegocioException e) {
-                System.out.println("\n[ERRO] " + e.getMessage());
+                Aluno aluno = authController.autenticar(lerTexto("Senha: "));
+                iniciarSessao(aluno);
+                System.out.println("\nBem-vindo(a), " + aluno.getNome() + "!");
+                return;
+            } catch (AutenticacaoException e) {
+                erro(e.getMessage());
+                if (!confirmar("Tentar novamente?")) return;
+                if (e.getPassoRetorno() == 1) authController.informarEmailLogin(lerTexto("E-mail: "));
             }
         }
     }
 
-    private void fluxoAulaInterativa() {
-        System.out.println("\n--- CURSOS DISPONÍVEIS (UC 1.6) ---");
-        for (Curso c : facade.listarCursosDisponiveis()) {
-            Progresso p = usuarioLogado.getProgresso(c.getIdCurso());
-            double pct = p != null ? p.getPercentualConcluido() : 0.0;
-            System.out.printf("[%d] %s | Linguagens: %s | Progresso: %.1f%%%n",
-                    c.getIdCurso(), c.getTitulo(), c.getLinguagensUtilizadas(), pct);
-        }
+    private void iniciarSessao(Aluno aluno) {
+        alunoLogado = aluno;
+        cursoController = new CursoController(repositorio, new ValidadorConteudo(), aluno);
+        aulaController = new AulaController(repositorio, compilador, aluno);
+        certificadoController = new CertificadoController(repositorio, aluno);
+    }
 
-        int idCurso = lerInt("\nSelecione o ID do curso: ");
-        Curso curso;
+    // ================================================================ menu principal
+
+    private void menuPrincipal() {
+        boolean professor = alunoLogado.getPerfilProfessor() != null;
+        titulo("MENU PRINCIPAL — " + alunoLogado.getNome() + (professor ? " (aluno e professor)" : " (aluno)"));
+        System.out.println("1. Realizar aula interativa");
+        System.out.println("2. Criar curso");
+        System.out.println("3. Gerenciar conteúdo dos meus cursos");
+        System.out.println("4. Emitir certificado de conclusão");
+        System.out.println("5. Meu progresso, anotações e favoritos");
+        System.out.println("9. Sair da conta");
+        System.out.println("0. Encerrar");
         try {
-            curso = facade.selecionarCurso(idCurso);
-        } catch (RegraNegocioException e) {
-            System.out.println("[ERRO] " + e.getMessage());
-            return;
+            switch (lerInt("> ")) {
+                case 1 -> realizarAulaInterativa();
+                case 2 -> criarCurso();
+                case 3 -> gerenciarConteudo();
+                case 4 -> emitirCertificado(null);
+                case 5 -> exibirPainel();
+                case 9 -> alunoLogado = null;
+                case 0 -> sair();
+                default -> System.out.println("Opção inválida.");
+            }
+        } catch (IllegalArgumentException e) {
+            erro(e.getMessage());
         }
+    }
 
-        System.out.println("\n=== " + curso.getTitulo() + " ===");
-        for (Modulo m : curso.getModulos()) {
-            System.out.println("\nMódulo " + m.getOrdemNoCurso() + ": " + m.getTitulo());
-            for (Aula a : m.getAulas()) {
-                String status = a.isDisponivel() ? "Disponível" : "Indisponível";
-                System.out.println("  - Aula [" + a.getIdAula() + "]: " + a.getTitulo() + " (" + a.getDuracao() + ") [" + status + "]");
-            }
-            for (Exercicio e : m.getExercicios()) {
-                System.out.println("  - Exercício [" + e.getIdExercicio() + "]: " + e.getEnunciado());
-            }
-            for (MaterialDeApoio mat : m.getMateriais()) {
-                System.out.println("  - Material [" + mat.getIdMaterial() + "]: " + mat.getNomeArquivo() + " (" + mat.getUrlDownload() + ")");
-            }
-        }
+    // ================================================================ Realizar Aula Interativa
 
-        int idAula = lerInt("\nSelecione o ID da aula: ");
-        Aula aula;
-        try {
-            aula = facade.selecionarAula(usuarioLogado, idCurso, idAula);
-        } catch (AulaIndisponivelException | RegraNegocioException e) {
-            System.out.println("\n[ERRO] " + e.getMessage());
-            return;
+    private void realizarAulaInterativa() {
+        titulo("CURSOS DISPONÍVEIS");
+        for (Curso c : aulaController.listarCursos()) {
+            Progresso p = alunoLogado.getProgresso(c);
+            System.out.printf("[%d] %s | %s | progresso: %.1f%%%n", c.getIdCurso(), c.getTitulo(),
+                String.join(", ", c.getLinguagensUtilizadas()), p == null ? 0f : p.getPercentualConcluido());
         }
+        int idCurso = lerInt("\nID do curso: ");
+        List<Modulo> modulos = aulaController.selecionarCurso(idCurso);
+        exibirModulos(modulos);
+
+        Aula aula = aulaController.selecionarAula(lerInt("\nID da aula: "));
+        Modulo moduloDaAula = modulos.stream().filter(m -> m.getAulas().contains(aula)).findFirst().orElseThrow();
 
         while (true) {
-            System.out.println("\n--- AULA INTERATIVA: " + aula.getTitulo() + " (Velocidade: " + aula.getVelocidadeAtual() + "x) ---");
-            System.out.println("Vídeo (simulado): " + aula.getVideoURL() + " | Duração: " + aula.getDuracao());
+            titulo("AULA: " + aula.getTitulo());
+            System.out.println("Vídeo: " + aula.getVideoURL() + " (" + Dados.formatarTempo(aula.getDuracao()) + ")");
             System.out.println("Resumo: " + aula.getResumo());
             System.out.println("\n1. Ver transcrição");
-            System.out.println("2. Ajustar velocidade do vídeo (A3)");
-            System.out.println("3. Favoritar aula (A1)");
-            System.out.println("4. Fazer anotação vinculada à aula (A2 / RN03)");
-            System.out.println("5. Executar código no Compilador Integrado (Passo 6 / E1 / RN04)");
-            System.out.println("6. Resolver exercício proposto (Passo 7)");
-            System.out.println("7. Marcar aula como concluída (Passo 8 / RN01 / RN02)");
-            System.out.println("0. Voltar ao menu principal");
-            int op = lerInt("> ");
-
+            System.out.println("2. Executar código no compilador integrado");
+            System.out.println("3. Resolver exercício");
+            System.out.println("4. Favoritar aula");
+            System.out.println("5. Fazer anotação");
+            System.out.println("6. Marcar aula como concluída");
+            System.out.println("0. Voltar");
             try {
-                if (op == 1) {
-                    System.out.println("\n[Transcrição]\n" + aula.getTranscricao());
-                } else if (op == 2) {
-                    double vel = lerDouble("Nova velocidade (0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0): ");
-                    facade.ajustarVelocidadeVideo(idCurso, idAula, vel);
-                    System.out.println("Velocidade ajustada para " + vel + "x.");
-                } else if (op == 3) {
-                    facade.favoritarAula(usuarioLogado, idCurso, idAula);
-                    System.out.println("Aula adicionada aos favoritos!");
-                } else if (op == 4) {
-                    System.out.print("Timestamp no vídeo (ex: 04:15): ");
-                    String ts = scanner.nextLine();
-                    System.out.print("Texto da anotação: ");
-                    String txt = scanner.nextLine();
-                    facade.criarAnotacao(usuarioLogado, idCurso, idAula, txt, ts);
-                    System.out.println("Anotação salva e vinculada à aula!");
-                } else if (op == 5) {
-                    System.out.print("Linguagem (python / c / java): ");
-                    String lang = scanner.nextLine();
-                    String cod = lerBlocoCodigo();
-                    ResultadoExecucao res = facade.executarCodigo(idCurso, idAula, cod, lang);
-                    if (res.isSucesso()) {
-                        System.out.printf("\n[SAÍDA - %.1f ms]\n%s%n", res.getTempoMs(), res.getSaida());
-                    } else {
-                        System.out.println("\n[ERRO DE EXECUÇÃO E1]\n" + res.getErro());
+                switch (lerInt("> ")) {
+                    case 1 -> System.out.println("\n" + aula.getTranscricao());
+                    case 2 -> executarCodigo();
+                    case 3 -> resolverExercicio(moduloDaAula);
+                    case 4 -> {
+                        Favorito fav = aulaController.favoritarAula();
+                        System.out.println("Aula nos favoritos desde " + fav.getDataDeAdicao() + ".");
                     }
-                } else if (op == 6) {
-                    List<Exercicio> exs = curso.listarTodosExercicios();
-                    if (exs.isEmpty()) {
-                        System.out.println("Nenhum exercício neste curso.");
-                        continue;
+                    case 5 -> {
+                        String instante = lerTexto("Instante do vídeo (mm:ss): ");
+                        String texto = lerTexto("Anotação: ");
+                        aulaController.criarAnotacao(texto, Dados.lerTempo(instante));
+                        System.out.println("Anotação salva.");
                     }
-                    for (Exercicio ex : exs) {
-                        System.out.println("\n[" + ex.getIdExercicio() + "] " + ex.getEnunciado());
-                        System.out.println("Código de apoio:\n" + ex.getCodigoApoio());
+                    case 6 -> {
+                        concluirAula(idCurso);
+                        return;
                     }
-                    int idEx = lerInt("\nID do exercício: ");
-                    System.out.print("Linguagem (python / c / java): ");
-                    String lang = scanner.nextLine();
-                    String cod = lerBlocoCodigo();
-                    ResultadoExercicio res = facade.submeterExercicio(usuarioLogado, idCurso, idEx, cod, lang);
-                    System.out.println("\n[" + (res.isAprovado() ? "APROVADO" : "FALHOU") + "] " + res.getFeedback());
-                } else if (op == 7) {
-                    StatusConclusao st = facade.concluirAula(usuarioLogado, idCurso, idAula);
-                    System.out.printf("\nAula concluída! Progresso salvo: %.1f%%%n", st.getPercentual());
-                    if (st.isCertificadoDisponivel()) {
-                        System.out.println("Você atingiu 100% do curso! (Extensão A4)");
-                        System.out.print("Deseja emitir seu certificado agora? (s/n): ");
-                        if (scanner.nextLine().trim().equalsIgnoreCase("s")) {
-                            emitirCertificadoCurso(idCurso);
-                        }
+                    case 0 -> {
+                        return;
                     }
-                    break;
-                } else if (op == 0) {
-                    break;
+                    default -> System.out.println("Opção inválida.");
                 }
-            } catch (IllegalArgumentException | RegraNegocioException | AulaIndisponivelException e) {
-                System.out.println("\n[ERRO] " + e.getMessage());
+            } catch (IllegalArgumentException e) {
+                erro(e.getMessage());
             }
         }
     }
 
-    private void fluxoEmitirCertificado() {
-        System.out.println("\n--- EMITIR CERTIFICADO DE CONCLUSÃO (UC 1.7) ---");
-        for (Curso c : facade.listarCursosDisponiveis()) {
-            Progresso p = usuarioLogado.getProgresso(c.getIdCurso());
-            double pct = p != null ? p.getPercentualConcluido() : 0.0;
-            System.out.printf("[%d] %s — Progresso: %.1f%%%n", c.getIdCurso(), c.getTitulo(), pct);
-        }
-        int idCurso = lerInt("\nSelecione o ID do curso: ");
-        emitirCertificadoCurso(idCurso);
+    private void executarCodigo() {
+        String linguagem = lerTexto("Linguagem (python, c ou java): ");
+        ResultadoExecucao res = aulaController.executarCodigo(lerCodigo(), linguagem);
+        if (res.isSucesso()) System.out.println("\n[SAÍDA]\n" + res.getSaida());
+        else System.out.println("\n[E1 - ERRO NA EXECUÇÃO]\n" + res.getMensagemErro());
     }
 
-    private void emitirCertificadoCurso(int idCurso) {
+    private void resolverExercicio(Modulo modulo) {
+        if (modulo.getExercicios().isEmpty()) {
+            System.out.println("Não há exercícios neste módulo.");
+            return;
+        }
+        for (Exercicio ex : modulo.getExercicios()) {
+            System.out.println("\n[" + ex.getIdExercicio() + "] " + ex.getEnunciado());
+            if (ex.getCodigoApoio() != null) System.out.println("Código de apoio:\n" + ex.getCodigoApoio().getTexto());
+        }
+        int idExercicio = lerInt("\nID do exercício: ");
+        String linguagem = lerTexto("Linguagem (python, c ou java): ");
+        ResultadoExercicio res = aulaController.resolverExercicio(idExercicio, lerCodigo(), linguagem);
+        System.out.println("\n[" + (res.isAprovado() ? "APROVADO" : "E2 - REPROVADO") + "] " + res.getFeedback());
+    }
+
+    private void concluirAula(int idCurso) {
+        StatusConclusao status = aulaController.concluirAula();
+        System.out.printf("%nAula concluída! Progresso no curso: %.1f%%%n", status.getPercentualConcluido());
+        if (status.isCursoConcluido() && confirmar("Curso concluído! Deseja emitir o certificado agora?")) {
+            emitirCertificado(idCurso); // A3: ponto de extensão para Emitir Certificado de Conclusão
+        }
+    }
+
+    // ================================================================ Criação de Curso
+
+    private void criarCurso() {
+        titulo("CRIAR CURSO");
+        String titulo = lerTexto("Título: ");
+        String descricao = lerTexto("Descrição: ");
+        String[] linguagens = Arrays.stream(lerTexto("Linguagens (separadas por vírgula): ").split(","))
+            .map(String::trim).toArray(String[]::new);
+        int nivel = lerInt("Nível de dificuldade (1 a 5): ");
         try {
-            Certificado cert = facade.emitirCertificado(usuarioLogado, idCurso);
-            System.out.println("\n==================================================");
-            System.out.println(" CERTIFICADO DIGITAL EMITIDO COM SUCESSO!");
-            System.out.println("==================================================");
-            System.out.println("Aluno: " + cert.getNomeAluno());
-            System.out.println("Curso: " + cert.getTituloCurso() + " (" + cert.getCargaHoraria() + ")");
-            System.out.println("Código Único de Validação: " + cert.getTokenValidacao());
-            System.out.println("Link Público (Compartilhar A1): " + cert.getLinkValidacao());
+            Curso c = cursoController.criarCurso(titulo, descricao, linguagens, nivel);
+            System.out.println("\nCurso [" + c.getIdCurso() + "] criado. Você é o professor dele.");
+            if (confirmar("Adicionar conteúdo agora?")) {
+                gerenciarCurso(c.getIdCurso()); // passo 3: Gerenciar Conteúdo do Curso
+            }
         } catch (RegraNegocioException e) {
-            System.out.println("\n" + e.getMessage());
+            erro(e.getMessage());
         }
     }
 
-    private void exibirPainelAluno() {
-        System.out.println("\n--- MEU PROGRESSO ---");
-        for (Map.Entry<Integer, Progresso> entry : usuarioLogado.getTodosProgressos().entrySet()) {
+    // ================================================================ Gerenciar Conteúdo do Curso
+
+    private void gerenciarConteudo() {
+        Professor prof = alunoLogado.getPerfilProfessor();
+        if (prof == null || prof.getCursosCoordenados().isEmpty()) {
+            System.out.println("Você ainda não criou nenhum curso.");
+            return;
+        }
+        titulo("MEUS CURSOS");
+        for (Curso c : prof.getCursosCoordenados()) {
+            System.out.println("[" + c.getIdCurso() + "] " + c.getTitulo());
+        }
+        int idCurso = lerInt("ID do curso: ");
+        // pré-condição do caso de uso: só o criador acessa o painel do curso
+        if (prof.getCursosCoordenados().stream().noneMatch(c -> c.getIdCurso() == idCurso)) {
+            erro("Você só pode gerenciar os cursos que criou.");
+            return;
+        }
+        gerenciarCurso(idCurso);
+    }
+
+    private void gerenciarCurso(int idCurso) {
+        while (true) {
+            List<Modulo> modulos = cursoController.acessarPainelCurso(idCurso);
+            titulo("PAINEL DO CURSO");
+            exibirModulos(modulos);
+            System.out.println("\n1. Editar conteúdo");
+            System.out.println("2. Remover conteúdo");
+            System.out.println("3. Adicionar conteúdo");
+            System.out.println("0. Voltar");
             try {
-                Curso c = facade.selecionarCurso(entry.getKey());
-                Progresso p = entry.getValue();
-                System.out.printf("  * %s: %.1f%% (Aulas: %d | Exercícios: %d)%n",
-                        c.getTitulo(), p.getPercentualConcluido(), p.getAulasConcluidas(), p.getExerciciosResolvidos());
-            } catch (RegraNegocioException ignored) {
+                switch (lerInt("> ")) {
+                    case 1 -> editarConteudo();
+                    case 2 -> {
+                        String tipo = lerTipo();
+                        cursoController.removerConteudo(lerInt("ID do conteúdo: "), tipo);
+                        System.out.println("Conteúdo removido.");
+                    }
+                    case 3 -> adicionarConteudo(modulos);
+                    case 0 -> {
+                        return;
+                    }
+                    default -> System.out.println("Opção inválida.");
+                }
+            } catch (RegraNegocioException | IllegalArgumentException e) {
+                erro(e.getMessage());
             }
         }
+    }
 
-        System.out.println("\n--- MINHAS ANOTAÇÕES ---");
-        for (Anotacao a : usuarioLogado.getAnotacoes()) {
-            System.out.println("  * [" + a.getAula().getTitulo() + " @ " + a.getTimestampMaterial() + "] " + a.getConteudo());
+    private void editarConteudo() throws RegraNegocioException {
+        String tipo = lerTipo();
+        Conteudo x = cursoController.selecionarConteudo(lerInt("ID do conteúdo: "), tipo);
+        System.out.println("Deixe em branco para manter o valor atual.");
+        Dados novosDados = new Dados();
+        for (String[] campo : camposDe(tipo)) {
+            String valor = lerTexto(campo[1] + " [" + valorAtual(x, campo[0]) + "]: ");
+            if (!valor.isBlank()) novosDados.com(campo[0], valor);
         }
+        cursoController.editarConteudo(novosDados);
+        System.out.println("Conteúdo atualizado.");
+    }
 
-        System.out.println("\n--- AULAS FAVORITAS ---");
-        for (Favorito f : usuarioLogado.getFavoritos()) {
-            System.out.println("  * " + f.getAula().getTitulo() + " (" + f.getDataDeAdicao() + ")");
+    private void adicionarConteudo(List<Modulo> modulos) throws RegraNegocioException {
+        int idModulo;
+        if (modulos.isEmpty() || confirmar("Criar um novo módulo?")) {
+            Modulo m = cursoController.criarModulo(lerTexto("Título do módulo: "), lerTexto("Descrição do módulo: "));
+            System.out.println("Módulo [" + m.getIdModulo() + "] criado.");
+            idModulo = m.getIdModulo();
+        } else {
+            idModulo = lerInt("ID do módulo: ");
         }
+        String tipo = lerTipo();
+        Dados dados = new Dados();
+        for (String[] campo : camposDe(tipo)) {
+            dados.com(campo[0], lerTexto(campo[1] + ": ").replace("\\n", "\n"));
+        }
+        Conteudo x = cursoController.adicionarConteudo(idModulo, tipo, dados);
+        System.out.println("Conteúdo [" + idDe(x) + "] adicionado.");
+    }
+
+    private static String[][] camposDe(String tipo) {
+        return switch (tipo) {
+            case Conteudo.AULA -> new String[][] {{"titulo", "Título"}, {"videoURL", "URL do vídeo"},
+                {"duracao", "Duração (mm:ss)"}, {"transcricao", "Transcrição"}, {"resumo", "Resumo"}};
+            case Conteudo.EXERCICIO -> new String[][] {{"enunciado", "Enunciado"},
+                {"codigoApoio", "Código de apoio (use \\n para quebrar linha)"}, {"dificuldade", "Dificuldade (1 a 5)"},
+                {"entradaTeste", "Entrada de teste (use \\n)"}, {"saidaEsperada", "Saída esperada"}};
+            default -> new String[][] {{"nomeArquivo", "Nome do arquivo"}, {"urlDownload", "URL de download"},
+                {"tipoArquivo", "Tipo do arquivo (PDF, ZIP...)"}};
+        };
+    }
+
+    private static String valorAtual(Conteudo x, String campo) {
+        if (x instanceof Aula a) {
+            return switch (campo) {
+                case "titulo" -> a.getTitulo();
+                case "videoURL" -> a.getVideoURL();
+                case "duracao" -> Dados.formatarTempo(a.getDuracao());
+                case "transcricao" -> a.getTranscricao();
+                default -> a.getResumo();
+            };
+        }
+        if (x instanceof Exercicio e) {
+            return switch (campo) {
+                case "enunciado" -> e.getEnunciado();
+                case "codigoApoio" -> e.getCodigoApoio() == null ? "" : e.getCodigoApoio().getTexto().replace("\n", "\\n");
+                case "dificuldade" -> String.valueOf(e.getDificuldade());
+                case "entradaTeste" -> e.getEntradaTeste().replace("\n", "\\n");
+                default -> e.getSaidaEsperada();
+            };
+        }
+        MaterialDeApoio m = (MaterialDeApoio) x;
+        return switch (campo) {
+            case "nomeArquivo" -> m.getNomeArquivo();
+            case "urlDownload" -> m.getUrlDownload();
+            default -> m.getTipoArquivo();
+        };
+    }
+
+    private static int idDe(Conteudo x) {
+        if (x instanceof Aula a) return a.getIdAula();
+        if (x instanceof Exercicio e) return e.getIdExercicio();
+        return ((MaterialDeApoio) x).getIdMaterial();
+    }
+
+    // ================================================================ Emitir Certificado de Conclusão
+
+    private void emitirCertificado(Integer idCursoAtual) {
+        int idCurso;
+        if (idCursoAtual != null) {
+            idCurso = idCursoAtual;
+        } else {
+            titulo("EMITIR CERTIFICADO");
+            if (alunoLogado.getProgressos().isEmpty()) {
+                System.out.println("Você ainda não iniciou nenhum curso.");
+                return;
+            }
+            for (Progresso p : alunoLogado.getProgressos()) {
+                System.out.printf("[%d] %s | progresso: %.1f%%%n", p.getCurso().getIdCurso(), p.getCurso().getTitulo(),
+                    p.getPercentualConcluido());
+            }
+            idCurso = lerInt("ID do curso: ");
+        }
+        Progresso p = certificadoController.consultarProgressoCurso(idCurso);
+        System.out.printf("Progresso em '%s': %.1f%%%n", p.getCurso().getTitulo(), p.getPercentualConcluido());
+        try {
+            Certificado cert = certificadoController.emitirCertificado();
+            System.out.println("\nCertificado emitido. Código de validação: " + cert.getTokenValidacao());
+            Arquivo pdf = certificadoController.baixarCertificado();
+            File pasta = new File(PASTA_CERTIFICADOS);
+            pasta.mkdirs();
+            File destino = new File(pasta, pdf.getNome());
+            Files.write(destino.toPath(), pdf.getConteudo());
+            System.out.println("Arquivo salvo em " + destino.getPath());
+        } catch (RegraNegocioException e) {
+            erro(e.getMessage());
+        } catch (IOException e) {
+            erro("Não foi possível salvar o arquivo: " + e.getMessage());
+        }
+    }
+
+    // ================================================================ painel do aluno
+
+    private void exibirPainel() {
+        titulo("MEU PROGRESSO");
+        for (Progresso p : alunoLogado.getProgressos()) {
+            System.out.printf("  %s: %.1f%% (%d aulas e %d exercícios concluídos)%n", p.getCurso().getTitulo(),
+                p.getPercentualConcluido(), p.getAulasConcluidas(), p.getExerciciosResolvidos());
+        }
+        System.out.println("\nANOTAÇÕES");
+        for (Anotacao a : alunoLogado.getAnotacoes()) {
+            System.out.println("  [" + a.getAula().getTitulo() + " @ " + Dados.formatarTempo(a.getTimestampMaterial())
+                + "] " + a.getConteudo());
+        }
+        System.out.println("\nFAVORITOS");
+        for (Favorito f : alunoLogado.getFavoritos()) {
+            System.out.println("  " + f.getAula().getTitulo() + " (desde " + f.getDataDeAdicao() + ")");
+        }
+        System.out.println("\nCERTIFICADOS");
+        for (Certificado c : alunoLogado.getCertificados()) {
+            System.out.println("  " + c.getCurso().getTitulo() + " — código " + c.getTokenValidacao()
+                + " (" + c.getDataEmissao() + ")");
+        }
+    }
+
+    // ================================================================ auxiliares de entrada e saída
+
+    private void exibirModulos(List<Modulo> modulos) {
+        if (modulos.isEmpty()) System.out.println("(curso sem conteúdo)");
+        for (Modulo m : modulos) {
+            System.out.println("\nMódulo [" + m.getIdModulo() + "] " + m.getOrdemNoCurso() + ". " + m.getTitulo());
+            for (Aula a : m.getAulas()) {
+                System.out.println("  Aula [" + a.getIdAula() + "] " + a.getTitulo()
+                    + " (" + Dados.formatarTempo(a.getDuracao()) + ")");
+            }
+            for (Exercicio e : m.getExercicios()) {
+                System.out.println("  Exercício [" + e.getIdExercicio() + "] " + e.getEnunciado());
+            }
+            for (MaterialDeApoio mat : m.getMateriais()) {
+                System.out.println("  Material [" + mat.getIdMaterial() + "] " + mat.getNomeArquivo()
+                    + " (" + mat.getUrlDownload() + ")");
+            }
+        }
+    }
+
+    private String lerTipo() {
+        while (true) {
+            String tipo = lerTexto("Tipo (aula, exercicio ou material): ").toLowerCase();
+            if (tipo.equals(Conteudo.AULA) || tipo.equals(Conteudo.EXERCICIO) || tipo.equals(Conteudo.MATERIAL)) {
+                return tipo;
+            }
+            System.out.println("Tipo inválido.");
+        }
+    }
+
+    private String lerCodigo() {
+        System.out.println("Digite o código e termine com uma linha contendo apenas FIM:");
+        StringBuilder sb = new StringBuilder();
+        while (true) {
+            String linha = proximaLinha();
+            if (linha.trim().equals("FIM")) return sb.toString();
+            sb.append(linha).append('\n');
+        }
+    }
+
+    private int lerInt(String prompt) {
+        while (true) {
+            try {
+                return Integer.parseInt(lerTexto(prompt));
+            } catch (NumberFormatException e) {
+                System.out.println("Digite um número inteiro.");
+            }
+        }
+    }
+
+    private String lerTexto(String prompt) {
+        System.out.print(prompt);
+        return proximaLinha().trim();
+    }
+
+    private boolean confirmar(String pergunta) {
+        return lerTexto(pergunta + " (s/n): ").equalsIgnoreCase("s");
+    }
+
+    private String proximaLinha() {
+        if (!scanner.hasNextLine()) sair();
+        return scanner.nextLine();
+    }
+
+    private static void titulo(String texto) {
+        System.out.println("\n=== " + texto + " ===");
+    }
+
+    private static void erro(String mensagem) {
+        System.out.println("[ERRO] " + mensagem);
+    }
+
+    private static void sair() {
+        System.out.println("Até logo!");
+        System.exit(0);
     }
 }

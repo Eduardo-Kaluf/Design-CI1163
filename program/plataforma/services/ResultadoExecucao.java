@@ -3,14 +3,12 @@ package plataforma.services;
 public class ResultadoExecucao {
     private final boolean sucesso;
     private final String saida;
-    private final String erro;
-    private final double tempoMs;
+    private final String mensagemErro;
 
-    public ResultadoExecucao(boolean sucesso, String saida, String erro, double tempoMs) {
+    public ResultadoExecucao(boolean sucesso, String saida, String mensagemErro) {
         this.sucesso = sucesso;
         this.saida = saida;
-        this.erro = erro;
-        this.tempoMs = tempoMs;
+        this.mensagemErro = mensagemErro;
     }
 
     public boolean isSucesso() {
@@ -21,11 +19,7 @@ public class ResultadoExecucao {
         return saida;
     }
 
-    public String getErro() {
-        return erro;
-    }
-
-    public double getTempoMs() {
-        return tempoMs;
+    public String getMensagemErro() {
+        return mensagemErro;
     }
 }

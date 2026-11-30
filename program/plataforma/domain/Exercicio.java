@@ -1,25 +1,30 @@
 package plataforma.domain;
 
-import java.io.Serializable;
-
-public class Exercicio implements Serializable {
+public class Exercicio implements Conteudo {
     private static final long serialVersionUID = 1L;
 
     protected int idExercicio;
     public String enunciado;
-    public String codigoApoio;
+    public Arquivo codigoApoio;
     public int dificuldade;
+    // caso de teste usado pelo compilador integrado para validar a solução
     private String entradaTeste;
     private String saidaEsperada;
 
-    public Exercicio(int idExercicio, String enunciado, String codigoApoio,
-                     int dificuldade, String entradaTeste, String saidaEsperada) {
-        this.idExercicio = idExercicio;
-        this.enunciado = enunciado;
-        this.codigoApoio = codigoApoio;
-        this.dificuldade = dificuldade;
-        this.entradaTeste = entradaTeste;
-        this.saidaEsperada = saidaEsperada;
+    public Exercicio(Dados dados) {
+        this.idExercicio = Identificador.proximo();
+        this.entradaTeste = "";
+        this.saidaEsperada = "";
+        atualizar(dados);
+    }
+
+    @Override
+    public void atualizar(Dados dados) {
+        if (dados.tem("enunciado")) enunciado = dados.get("enunciado");
+        if (dados.tem("codigoApoio")) codigoApoio = new Arquivo("codigo_apoio_" + idExercicio + ".txt", dados.get("codigoApoio"));
+        if (dados.tem("dificuldade")) dificuldade = dados.getInteiro("dificuldade");
+        if (dados.tem("entradaTeste")) entradaTeste = dados.get("entradaTeste");
+        if (dados.tem("saidaEsperada")) saidaEsperada = dados.get("saidaEsperada");
     }
 
     public int getIdExercicio() {
@@ -30,7 +35,7 @@ public class Exercicio implements Serializable {
         return enunciado;
     }
 
-    public String getCodigoApoio() {
+    public Arquivo getCodigoApoio() {
         return codigoApoio;
     }
 

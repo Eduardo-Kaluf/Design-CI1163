@@ -34,10 +34,10 @@ sequenceDiagram
         V->>S: informarEmail(email)
         S->>A: validarEmail(email)
         A-->>S: situação do e-mail
-        alt E1 - e-mail inválido, temporário ou de spam
+        alt E1 - e-mail inválido
             S-->>V: e-mail recusado
         else E2 - e-mail já cadastrado
-            S-->>V: e-mail já cadastrado. Deseja realizar login?
+            S-->>V: e-mail já cadastrado
         else e-mail aceito
             S-->>V: solicitação da senha
         end

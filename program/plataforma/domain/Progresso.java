@@ -9,66 +9,79 @@ public class Progresso implements Serializable {
 
     public int aulasConcluidas;
     public int exerciciosResolvidos;
-    public double percentualConcluido;
+    public float percentualConcluido;
+    private Aluno aluno;
+    private final Curso curso;
+    private final Set<Integer> aulasAcessadas = new HashSet<>();
+    private final Set<Integer> idsAulasConcluidas = new HashSet<>();
+    private final Set<Integer> idsExerciciosResolvidos = new HashSet<>();
 
-    private Set<Integer> aulasAcessadas;
-    private Set<Integer> idsAulasConcluidas;
-    private Set<Integer> idsExerciciosResolvidos;
-
-    public Progresso() {
-        this.aulasConcluidas = 0;
-        this.exerciciosResolvidos = 0;
-        this.percentualConcluido = 0.0;
-        this.aulasAcessadas = new HashSet<>();
-        this.idsAulasConcluidas = new HashSet<>();
-        this.idsExerciciosResolvidos = new HashSet<>();
+    public Progresso(Curso c) {
+        this.curso = c;
     }
 
-    public void registrarAcesso(int idAula) {
-        aulasAcessadas.add(idAula);
+    /** Lado do aluno da associação bidirecional Aluno–Progresso. */
+    void vincularAluno(Aluno a) {
+        this.aluno = a;
     }
 
-    public boolean foiAcessada(int idAula) {
-        return aulasAcessadas.contains(idAula);
+    public void registrarAcessoAula(Aula aula) {
+        aulasAcessadas.add(aula.getIdAula());
     }
 
-    public boolean isAulaConcluida(int idAula) {
-        return idsAulasConcluidas.contains(idAula);
+    public float registrarAulaConcluida(Aula aula) {
+        idsAulasConcluidas.add(aula.getIdAula());
+        return recalcularPercentual();
     }
 
-    public boolean isExercicioResolvido(int idExercicio) {
-        return idsExerciciosResolvidos.contains(idExercicio);
+    public float registrarExercicioResolvido(Exercicio ex) {
+        idsExerciciosResolvidos.add(ex.getIdExercicio());
+        return recalcularPercentual();
     }
 
-    public double recalcularPercentual(int totalItens) {
-        if (totalItens <= 0) {
-            this.percentualConcluido = 0.0;
-        } else {
-            int concluidos = idsAulasConcluidas.size() + idsExerciciosResolvidos.size();
-            this.percentualConcluido = Math.min(100.0, (concluidos * 100.0) / totalItens);
+    public float getPercentualConcluido() {
+        return percentualConcluido;
+    }
+
+    /** Recalcula o percentual considerando apenas as aulas e os exercícios que ainda existem no curso. */
+    public float recalcularPercentual() {
+        int total = 0;
+        aulasConcluidas = 0;
+        exerciciosResolvidos = 0;
+        for (Modulo m : curso.getModulos()) {
+            for (Aula a : m.getAulas()) {
+                total++;
+                if (idsAulasConcluidas.contains(a.getIdAula())) aulasConcluidas++;
+            }
+            for (Exercicio e : m.getExercicios()) {
+                total++;
+                if (idsExerciciosResolvidos.contains(e.getIdExercicio())) exerciciosResolvidos++;
+            }
         }
-        return this.percentualConcluido;
+        percentualConcluido = total == 0 ? 0f : 100f * (aulasConcluidas + exerciciosResolvidos) / total;
+        return percentualConcluido;
     }
 
-    public double registrarConclusaoAula(int idAula, int totalItens) {
-        if (idsAulasConcluidas.add(idAula)) {
-            this.aulasConcluidas = idsAulasConcluidas.size();
-        }
-        return recalcularPercentual(totalItens);
+    public boolean estaCompleto() {
+        return recalcularPercentual() >= 100f;
     }
 
-    public double registrarExercicioResolvido(int idExercicio, int totalItens) {
-        if (idsExerciciosResolvidos.add(idExercicio)) {
-            this.exerciciosResolvidos = idsExerciciosResolvidos.size();
-        }
-        return recalcularPercentual(totalItens);
+    public Certificado emitirCertificado() {
+        Certificado cert = new Certificado(aluno, curso, curso.calcularCargaHoraria());
+        aluno.adicionarCertificado(cert);
+        return cert;
     }
 
-    public void removerAulaReferencia(int idAula, int totalItens) {
-        aulasAcessadas.remove(idAula);
-        idsAulasConcluidas.remove(idAula);
-        this.aulasConcluidas = idsAulasConcluidas.size();
-        recalcularPercentual(totalItens);
+    public boolean isAulaConcluida(Aula aula) {
+        return idsAulasConcluidas.contains(aula.getIdAula());
+    }
+
+    public boolean isExercicioResolvido(Exercicio ex) {
+        return idsExerciciosResolvidos.contains(ex.getIdExercicio());
+    }
+
+    public Curso getCurso() {
+        return curso;
     }
 
     public int getAulasConcluidas() {
@@ -77,9 +90,5 @@ public class Progresso implements Serializable {
 
     public int getExerciciosResolvidos() {
         return exerciciosResolvidos;
-    }
-
-    public double getPercentualConcluido() {
-        return percentualConcluido;
     }
 }

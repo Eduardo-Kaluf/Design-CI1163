@@ -12,31 +12,32 @@ public abstract class Usuario implements Serializable {
     private String senha;
     private LocalDate dataCadastro;
 
-    public Usuario(int idDoUsuario, String nome, String email, String senha, LocalDate dataCadastro) {
-        this.idDoUsuario = idDoUsuario;
+    protected Usuario(String nome, String email, String senha) {
+        this.idDoUsuario = Identificador.proximo();
         this.nome = nome;
         this.email = email;
         this.senha = senha;
-        this.dataCadastro = dataCadastro;
-    }
-
-    public int getIdDoUsuario() {
-        return idDoUsuario;
+        this.dataCadastro = LocalDate.now();
     }
 
     public String getNome() {
         return nome;
     }
 
+    public int getIdDoUsuario() {
+        return idDoUsuario;
+    }
+
     public String getEmail() {
         return email;
     }
 
-    public boolean validarSenha(String tentativa) {
-        return this.senha != null && this.senha.equals(tentativa);
-    }
-
     public LocalDate getDataCadastro() {
         return dataCadastro;
+    }
+
+    /** Usado pelo serviço de autenticação para conferir as credenciais. */
+    public boolean conferirSenha(String tentativa) {
+        return senha != null && senha.equals(tentativa);
     }
 }

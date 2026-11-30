@@ -1,0 +1,46 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 842 595] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> >>
+endobj
+4 0 obj
+<< /Length 536 >>
+stream
+1 w 36 36 770 523 re S 42 42 758 511 re S
+BT /F2 30 Tf 80 470 Td (Certificado de Conclusão) Tj ET
+BT /F1 14 Tf 80 424 Td () Tj ET
+BT /F1 16 Tf 80 394 Td (Certificamos que) Tj ET
+BT /F2 22 Tf 80 362 Td (eduardo) Tj ET
+BT /F1 16 Tf 80 324 Td (concluiu o curso) Tj ET
+BT /F2 22 Tf 80 292 Td (Programação Python na Prática) Tj ET
+BT /F1 16 Tf 80 254 Td (com carga horária de 12 min.) Tj ET
+BT /F1 14 Tf 80 222 Td () Tj ET
+BT /F1 12 Tf 80 192 Td (Emitido em 29/11/2026) Tj ET
+BT /F1 12 Tf 80 164 Td (Código de validação: D9BEBB9898DE) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000251 00000 n 
+0000000837 00000 n 
+0000000934 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+1036
+%%EOF

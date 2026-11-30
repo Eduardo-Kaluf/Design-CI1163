@@ -25,7 +25,7 @@ config:
   sequence:
     mirrorActors: false
 ---
-%% DSS 2/3 - Realizar Aula Interativa: atividades práticas e conclusão (passos 6 a 9, E1, E3 e A4)
+%% DSS 2/2 - Realizar Aula Interativa: atividades práticas e conclusão (passos 6 a 9, E1, E2 e A3)
 sequenceDiagram
     actor Aluno as :Aluno
     participant Sistema as :Sistema
@@ -50,7 +50,7 @@ sequenceDiagram
             Compilador-->>-Sistema: resultadoExercicio
             alt solução aprovada
                 Sistema-->>Aluno: feedback do exercício e progresso atualizado
-            else E3 - solução reprovada
+            else E2 - solução reprovada
                 Sistema-->>Aluno: feedback com os erros da solução
             end
             deactivate Sistema
@@ -58,7 +58,7 @@ sequenceDiagram
     end
 
     Aluno->>+Sistema: concluirAula()
-    alt A4 - progresso do aluno = 100%
+    alt A3 - progresso do aluno = 100%
         Sistema-->>Aluno: aula concluída (100%) e oferta de emissão de certificado
     else progresso inferior a 100%
         Sistema-->>Aluno: aula marcada como concluída e progresso atualizado

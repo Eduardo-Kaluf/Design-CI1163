@@ -26,23 +26,15 @@ sequenceDiagram
     %% Diagrama de interação - operação de sistema: criarModulo(titulo, descricao)
     actor P as :Professor
     participant ctrl as :CursoController
-    participant val as :ValidadorConteudo
     participant c as cursoAtual: Curso
     participant repo as :IRepositorioDados
 
     P->>+ctrl: criarModulo(titulo, descricao)
-    ctrl->>+val: aprovado = validar(titulo)
-    val-->>-ctrl: aprovado
-    alt aprovado
-        ctrl->>+c: m = criarModulo(titulo, descricao)
-        create participant m as m: Modulo
-        c->>m: «create» Modulo(titulo, descricao, ordemNoCurso)
-        c->>c: adicionarModulo(m)
-        c-->>-ctrl: m
-        ctrl->>+repo: salvarCurso(cursoAtual)
-        repo-->>-ctrl: void
-        ctrl-->>P: módulo m criado
-    else E1 - título reprovado na validação
-        ctrl-->>P: erro (RegraNegocioException)
-    end
-    deactivate ctrl
+    ctrl->>+c: m = criarModulo(titulo, descricao)
+    create participant m as m: Modulo
+    c->>m: «create» Modulo(titulo, descricao, ordemNoCurso)
+    c->>c: adicionarModulo(m)
+    c-->>-ctrl: m
+    ctrl->>+repo: salvarCurso(cursoAtual)
+    repo-->>-ctrl: void
+    ctrl-->>-P: módulo m criado

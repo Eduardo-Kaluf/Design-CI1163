@@ -48,7 +48,7 @@ sequenceDiagram
         Ctrl->>+Repo: salvarUsuario(alunoLogado)
         Repo-->>-Ctrl: void
         Ctrl-->>Aluno: resEx (aprovado) e percentual
-    else E3 - solução reprovada
+    else E2 - solução reprovada
         Ctrl-->>Aluno: resEx (feedback)
     end
     deactivate Ctrl

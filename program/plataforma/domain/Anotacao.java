@@ -1,19 +1,20 @@
 package plataforma.domain;
 
 import java.io.Serializable;
+import java.time.Duration;
 import java.time.LocalDate;
 
 public class Anotacao implements Serializable {
     private static final long serialVersionUID = 1L;
 
     protected int idAnotacao;
-    private Aula aula;
     public String conteudo;
-    public String timestampMaterial;
+    public Duration timestampMaterial;
     public LocalDate dataCriacao;
+    private final Aula aula;
 
-    public Anotacao(int idAnotacao, Aula aula, String conteudo, String timestampMaterial, LocalDate dataCriacao) {
-        this.idAnotacao = idAnotacao;
+    public Anotacao(Aula aula, String conteudo, Duration timestampMaterial, LocalDate dataCriacao) {
+        this.idAnotacao = Identificador.proximo();
         this.aula = aula;
         this.conteudo = conteudo;
         this.timestampMaterial = timestampMaterial;
@@ -28,7 +29,11 @@ public class Anotacao implements Serializable {
         return conteudo;
     }
 
-    public String getTimestampMaterial() {
+    public Duration getTimestampMaterial() {
         return timestampMaterial;
+    }
+
+    public LocalDate getDataCriacao() {
+        return dataCriacao;
     }
 }

@@ -1,96 +1,52 @@
 package plataforma.controllers;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
-
-import plataforma.domain.*;
+import plataforma.domain.Aluno;
+import plataforma.domain.Arquivo;
+import plataforma.domain.Certificado;
+import plataforma.domain.Curso;
+import plataforma.domain.Progresso;
 import plataforma.exceptions.RegraNegocioException;
 import plataforma.repository.IRepositorioDados;
 
+/** Controlador do caso de uso Emitir Certificado de Conclusão. */
 public class CertificadoController {
-    private final IRepositorioDados repo;
-    private final String pastaSaida;
+    private final IRepositorioDados repositorio;
+    private final Aluno alunoLogado;
+    private Progresso progressoAtual;
+    private Certificado certificadoAtual;
 
-    public CertificadoController(IRepositorioDados repo, String pastaSaida) {
-        this.repo = repo;
-        this.pastaSaida = pastaSaida;
+    public CertificadoController(IRepositorioDados repositorio, Aluno alunoLogado) {
+        this.repositorio = repositorio;
+        this.alunoLogado = alunoLogado;
     }
 
-    public Certificado emitirCertificado(Aluno aluno, int idCurso) throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        if (curso == null) {
-            throw new RegraNegocioException("Curso não encontrado.");
-        }
-        if (!curso.temConteudo()) {
-            throw new RegraNegocioException("Este curso não possui conteúdo avaliável.");
-        }
-
-        Progresso prog = aluno.obterOuCriarProgresso(idCurso);
-        List<String> pendencias = new ArrayList<>();
-
-        for (Aula a : curso.listarTodasAulas()) {
-            if (!prog.isAulaConcluida(a.getIdAula())) {
-                pendencias.add("Aula pendente: " + a.getTitulo());
-            }
-        }
-        for (Exercicio e : curso.listarTodosExercicios()) {
-            if (!prog.isExercicioResolvido(e.getIdExercicio())) {
-                pendencias.add("Exercício pendente #" + e.getIdExercicio() + ": " + e.getEnunciado());
-            }
-        }
-
-        if (!pendencias.isEmpty()) {
-            StringBuilder sb = new StringBuilder();
-            sb.append(String.format("E1 / RN01: Curso incompleto (%.1f%%). Pendências:\n", prog.getPercentualConcluido()));
-            for (String p : pendencias) {
-                sb.append("  - ").append(p).append("\n");
-            }
-            throw new RegraNegocioException(sb.toString());
-        }
-
-        for (Certificado existente : repo.listarCertificados()) {
-            if (existente.getIdAluno() == aluno.getIdDoUsuario() && existente.getIdCurso() == idCurso) {
-                gerarArquivoSimulado(existente);
-                return existente;
-            }
-        }
-
-        String token = UUID.randomUUID().toString().replace("-", "").substring(0, 12).toUpperCase();
-        Certificado novo = new Certificado(token, aluno, curso, LocalDate.now());
-        repo.salvarCertificado(novo);
-        gerarArquivoSimulado(novo);
-        return novo;
+    /** CO21 (passo 1). */
+    public Progresso consultarProgressoCurso(int idCurso) {
+        Curso c = repositorio.buscarCursoPorId(idCurso);
+        if (c == null) throw new IllegalArgumentException("Curso não encontrado.");
+        Progresso p = alunoLogado.getProgresso(c);
+        if (p == null) throw new IllegalArgumentException("Você ainda não iniciou este curso.");
+        progressoAtual = p;
+        return p;
     }
 
-    public String gerarArquivoSimulado(Certificado cert) {
-        File dir = new File(pastaSaida);
-        if (!dir.exists()) {
-            dir.mkdirs();
+    /** CO22 (passos 2 a 5, E1, RN01 e RN02). */
+    public Certificado emitirCertificado() throws RegraNegocioException {
+        if (progressoAtual == null) throw new IllegalArgumentException("Nenhum curso selecionado.");
+        boolean completo = progressoAtual.estaCompleto();
+        if (!completo) {
+            throw new RegraNegocioException(String.format(
+                "E1: certificado bloqueado, o progresso no curso é de %.1f%% (RN01).", progressoAtual.getPercentualConcluido()));
         }
-        File arq = new File(dir, "certificado_" + cert.getTokenValidacao() + ".txt");
-        try (FileWriter fw = new FileWriter(arq)) {
-            fw.write("============================================================\n");
-            fw.write("          CERTIFICADO DIGITAL DE CONCLUSÃO (SIMULADO)       \n");
-            fw.write("============================================================\n");
-            fw.write("Aluno: " + cert.getNomeAluno() + "\n");
-            fw.write("Curso: " + cert.getTituloCurso() + "\n");
-            fw.write("Carga Horária: " + cert.getCargaHoraria() + "\n");
-            fw.write("Data de Emissão: " + cert.getDataEmissao() + "\n");
-            fw.write("Código Único (RN02): " + cert.getTokenValidacao() + "\n");
-            fw.write("Link Público (A1): " + cert.getLinkValidacao() + "\n");
-            fw.write("============================================================\n");
-        } catch (IOException e) {
-            System.err.println("[AVISO] Falha ao gravar arquivo de certificado: " + e.getMessage());
-        }
-        return arq.getPath();
+        Certificado cert = progressoAtual.emitirCertificado();
+        certificadoAtual = cert;
+        repositorio.salvarUsuario(alunoLogado);
+        return cert;
     }
 
-    public Certificado validarPublicamente(String token) {
-        return repo.buscarCertificadoPorToken(token);
+    /** CO23 (passo 6). */
+    public Arquivo baixarCertificado() {
+        if (certificadoAtual == null) throw new IllegalArgumentException("Nenhum certificado emitido.");
+        return certificadoAtual.gerarPDF();
     }
 }

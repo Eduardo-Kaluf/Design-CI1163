@@ -28,30 +28,19 @@ sequenceDiagram
     participant Ctrl as :AulaController
     participant c as cursoAtual: Curso
     participant m as m: Modulo
-    participant aula as aula: Aula
     participant p as progressoAtual: Progresso
     participant Repo as :IRepositorioDados
 
-    Aluno->>Ctrl: selecionarAula(idAula)
-    activate Ctrl
+    Aluno->>+Ctrl: selecionarAula(idAula)
     Ctrl->>+c: aula = buscarAula(idAula)
     loop para cada módulo m de cursoAtual
         c->>+m: buscarAula(idAula)
         m-->>-c: aula
     end
     c-->>-Ctrl: aula
-
-    Ctrl->>+aula: disponivel = isDisponivel()
-    aula-->>-Ctrl: disponivel
-
-    alt disponivel
-        Ctrl->>Ctrl: aulaAtual = aula
-        Ctrl->>+p: registrarAcessoAula(aula)
-        p-->>-Ctrl: void
-        Ctrl->>+Repo: salvarUsuario(alunoLogado)
-        Repo-->>-Ctrl: void
-        Ctrl-->>Aluno: aula (vídeo, transcrição, resumo e exercícios)
-    else E2 - aula indisponível
-        Ctrl-->>Aluno: erro (AulaIndisponivelException)
-    end
-    deactivate Ctrl
+    Ctrl->>Ctrl: aulaAtual = aula
+    Ctrl->>+p: registrarAcessoAula(aula)
+    p-->>-Ctrl: void
+    Ctrl->>+Repo: salvarUsuario(alunoLogado)
+    Repo-->>-Ctrl: void
+    Ctrl-->>-Aluno: aula (vídeo, transcrição, resumo e exercícios)

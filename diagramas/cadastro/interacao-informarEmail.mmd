@@ -32,9 +32,9 @@ sequenceDiagram
     Ctrl->>+A: situacao = validarEmail(email)
     A-->>-Ctrl: situacao
     alt E1 - situacao == INVALIDO
-        Ctrl-->>V: e-mail inválido, temporário ou de spam
+        Ctrl-->>V: e-mail inválido
     else E2 - situacao == JA_CADASTRADO
-        Ctrl-->>V: e-mail já cadastrado. Deseja realizar login?
+        Ctrl-->>V: e-mail já cadastrado
     else situacao == VALIDO
         Ctrl->>Ctrl: guardarEmail(email)
         Ctrl-->>V: solicitação da senha

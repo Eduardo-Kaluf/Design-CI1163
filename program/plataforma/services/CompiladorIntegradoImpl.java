@@ -6,6 +6,8 @@ import java.nio.file.*;
 import java.util.Comparator;
 import java.util.concurrent.TimeUnit;
 
+import plataforma.domain.Exercicio;
+
 public class CompiladorIntegradoImpl implements ICompiladorIntegrado {
     private final int timeoutSegundos;
 
@@ -33,7 +35,7 @@ public class CompiladorIntegradoImpl implements ICompiladorIntegrado {
         }
     }
 
-    private ResultadoExecucao executarProcesso(ProcessBuilder pb, String stdin, long inicioNano) throws Exception {
+    private ResultadoExecucao executarProcesso(ProcessBuilder pb, String stdin) throws Exception {
         Process proc = pb.start();
         if (stdin != null && !stdin.isEmpty()) {
             try (OutputStream os = proc.getOutputStream()) {
@@ -45,30 +47,28 @@ public class CompiladorIntegradoImpl implements ICompiladorIntegrado {
         }
 
         boolean terminou = proc.waitFor(timeoutSegundos, TimeUnit.SECONDS);
-        double elapsedMs = (System.nanoTime() - inicioNano) / 1_000_000.0;
 
         if (!terminou) {
             proc.destroyForcibly();
-            return new ResultadoExecucao(false, "", "Tempo limite excedido (" + timeoutSegundos + "s).", elapsedMs);
+            return new ResultadoExecucao(false, "", "Tempo limite excedido (" + timeoutSegundos + "s).");
         }
 
         String stdout = lerStream(proc.getInputStream());
         String stderr = lerStream(proc.getErrorStream());
 
         if (proc.exitValue() != 0) {
-            return new ResultadoExecucao(false, stdout, stderr.isEmpty() ? "Erro de execução." : stderr, elapsedMs);
+            return new ResultadoExecucao(false, stdout, stderr.isEmpty() ? "Erro de execução." : stderr);
         }
-        return new ResultadoExecucao(true, stdout, "", elapsedMs);
+        return new ResultadoExecucao(true, stdout, "");
     }
 
     @Override
-    public ResultadoExecucao compilarEExecutar(String codigoFonte, String linguagem) {
-        return compilarEExecutarComEntrada(codigoFonte, linguagem, "");
+    public ResultadoExecucao compilarEExecutar(String codigo, String linguagem) {
+        return compilarEExecutarComEntrada(codigo, linguagem, "");
     }
 
     private ResultadoExecucao compilarEExecutarComEntrada(String codigoFonte, String linguagem, String stdin) {
         String lang = linguagem == null ? "" : linguagem.trim().toLowerCase();
-        long inicio = System.nanoTime();
         Path tempDir = null;
 
         try {
@@ -78,7 +78,7 @@ public class CompiladorIntegradoImpl implements ICompiladorIntegrado {
                 Path src = tempDir.resolve("Main.py");
                 Files.write(src, codigoFonte.getBytes(StandardCharsets.UTF_8));
                 ProcessBuilder pb = new ProcessBuilder("python3", src.toString());
-                return executarProcesso(pb, stdin, inicio);
+                return executarProcesso(pb, stdin);
 
             } else if (lang.equals("c")) {
                 Path src = tempDir.resolve("main.c");
@@ -86,31 +86,30 @@ public class CompiladorIntegradoImpl implements ICompiladorIntegrado {
                 Files.write(src, codigoFonte.getBytes(StandardCharsets.UTF_8));
 
                 ProcessBuilder compPb = new ProcessBuilder("gcc", "-O2", src.toString(), "-o", bin.toString());
-                ResultadoExecucao compRes = executarProcesso(compPb, "", inicio);
+                ResultadoExecucao compRes = executarProcesso(compPb, "");
                 if (!compRes.isSucesso()) {
                     return compRes;
                 }
                 ProcessBuilder runPb = new ProcessBuilder(bin.toString());
-                return executarProcesso(runPb, stdin, inicio);
+                return executarProcesso(runPb, stdin);
 
             } else if (lang.equals("java")) {
                 Path src = tempDir.resolve("Solucao.java");
                 Files.write(src, codigoFonte.getBytes(StandardCharsets.UTF_8));
 
                 ProcessBuilder compPb = new ProcessBuilder("javac", src.toString());
-                ResultadoExecucao compRes = executarProcesso(compPb, "", inicio);
+                ResultadoExecucao compRes = executarProcesso(compPb, "");
                 if (!compRes.isSucesso()) {
                     return compRes;
                 }
                 ProcessBuilder runPb = new ProcessBuilder("java", "-cp", tempDir.toString(), "Solucao");
-                return executarProcesso(runPb, stdin, inicio);
+                return executarProcesso(runPb, stdin);
 
             } else {
-                return new ResultadoExecucao(false, "", "Linguagem não suportada (use python, c ou java).", 0.0);
+                return new ResultadoExecucao(false, "", "Linguagem não suportada (use python, c ou java).");
             }
         } catch (Exception e) {
-            double elapsedMs = (System.nanoTime() - inicio) / 1_000_000.0;
-            return new ResultadoExecucao(false, "", "Falha no compilador integrado: " + e.getMessage(), elapsedMs);
+            return new ResultadoExecucao(false, "", "Falha no compilador integrado: " + e.getMessage());
         } finally {
             if (tempDir != null) {
                 limparDiretorio(tempDir);
@@ -119,15 +118,15 @@ public class CompiladorIntegradoImpl implements ICompiladorIntegrado {
     }
 
     @Override
-    public ResultadoExercicio validarSolucao(String codigoSolucao, String linguagem, String entradaTeste, String saidaEsperada) {
-        ResultadoExecucao res = compilarEExecutarComEntrada(codigoSolucao, linguagem, entradaTeste);
+    public ResultadoExercicio validarSolucao(Exercicio ex, String codigoSolucao, String linguagem) {
+        ResultadoExecucao res = compilarEExecutarComEntrada(codigoSolucao, linguagem, ex.getEntradaTeste());
         if (!res.isSucesso()) {
-            return new ResultadoExercicio(false, "Erro de compilação/execução: " + res.getErro());
+            return new ResultadoExercicio(false, "Erro de compilação/execução: " + res.getMensagemErro());
         }
         String obtida = res.getSaida().trim();
-        String esperada = saidaEsperada == null ? "" : saidaEsperada.trim();
+        String esperada = ex.getSaidaEsperada() == null ? "" : ex.getSaidaEsperada().trim();
         if (obtida.equals(esperada)) {
-            return new ResultadoExercicio(true, String.format("Solução aprovada em %.1f ms!", res.getTempoMs()));
+            return new ResultadoExercicio(true, "Solução aprovada!");
         }
         return new ResultadoExercicio(false, "Saída incorreta. Esperado: '" + esperada + "' | Obtido: '" + obtida + "'");
     }

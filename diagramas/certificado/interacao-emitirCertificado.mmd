@@ -55,8 +55,6 @@ sequenceDiagram
         repo-->>-ctrl: void
         ctrl-->>A: certificado emitido
     else E1 - progresso inferior a 100%
-        ctrl->>+p: pendencias = listarPendencias()
-        p-->>-ctrl: pendencias
-        ctrl-->>A: certificado bloqueado e pendencias
+        ctrl-->>A: certificado bloqueado
     end
     deactivate ctrl

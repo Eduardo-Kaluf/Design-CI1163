@@ -1,86 +1,97 @@
 package plataforma.domain;
 
+import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 
 public class Aluno extends Usuario {
     private static final long serialVersionUID = 1L;
 
     private int idade;
-    private boolean ehProfessor;
-    public String especialidade;
-    public String biografiaProfissional;
+    private Professor perfilProfessor;
+    private final List<Progresso> progressos = new ArrayList<>();
+    private final List<Anotacao> anotacoes = new ArrayList<>();
+    private final List<Favorito> favoritos = new ArrayList<>();
+    private final List<Certificado> certificados = new ArrayList<>();
 
-    private Map<Integer, Progresso> progressos;
-    private List<Anotacao> anotacoes;
-    private List<Favorito> favoritos;
+    public Aluno(String nome, String email, String senha) {
+        super(nome, email, senha);
+    }
 
-    public Aluno(int idDoUsuario, String nome, String email, String senha, LocalDate dataCadastro, int idade) {
-        super(idDoUsuario, nome, email, senha, dataCadastro);
-        this.idade = idade;
-        this.ehProfessor = false;
-        this.especialidade = "";
-        this.biografiaProfissional = "";
-        this.progressos = new HashMap<>();
-        this.anotacoes = new ArrayList<>();
-        this.favoritos = new ArrayList<>();
+    public Progresso obterOuCriarProgresso(Curso c) {
+        Progresso p = getProgresso(c);
+        if (p == null) {
+            p = new Progresso(c);
+            p.vincularAluno(this);
+            progressos.add(p);
+        }
+        return p;
+    }
+
+    public Progresso getProgresso(Curso c) {
+        for (Progresso p : progressos) {
+            if (p.getCurso().getIdCurso() == c.getIdCurso()) return p;
+        }
+        return null;
+    }
+
+    public Favorito adicionarFavorito(Aula aula) {
+        Favorito fav = buscarFavorito(aula);
+        if (fav == null) {
+            fav = new Favorito(aula, LocalDate.now());
+            favoritos.add(fav);
+        }
+        return fav;
+    }
+
+    public Favorito buscarFavorito(Aula aula) {
+        for (Favorito f : favoritos) {
+            if (f.getAula().getIdAula() == aula.getIdAula()) return f;
+        }
+        return null;
+    }
+
+    public Anotacao adicionarAnotacao(Aula aula, String conteudo, Duration timestampMaterial) {
+        Anotacao anot = new Anotacao(aula, conteudo, timestampMaterial, LocalDate.now());
+        anotacoes.add(anot);
+        return anot;
+    }
+
+    public void adicionarCertificado(Certificado cert) {
+        certificados.add(cert);
+    }
+
+    /** Devolve o perfil de professor do aluno, criando-o no primeiro curso que ele cria. */
+    public Professor ativarPerfilProfessor() {
+        if (perfilProfessor == null) {
+            perfilProfessor = new Professor();
+        }
+        return perfilProfessor;
+    }
+
+    public Professor getPerfilProfessor() {
+        return perfilProfessor;
     }
 
     public int getIdade() {
         return idade;
     }
 
-    public boolean isProfessor() {
-        return ehProfessor;
-    }
-
-    public void promoverAProfessor(String especialidade, String biografia) {
-        this.ehProfessor = true;
-        if (especialidade != null && !especialidade.isEmpty()) {
-            this.especialidade = especialidade;
-        }
-        if (biografia != null && !biografia.isEmpty()) {
-            this.biografiaProfissional = biografia;
-        }
-    }
-
-    public Progresso obterOuCriarProgresso(int idCurso) {
-        return progressos.computeIfAbsent(idCurso, k -> new Progresso());
-    }
-
-    public Progresso getProgresso(int idCurso) {
-        return progressos.get(idCurso);
-    }
-
-    public Map<Integer, Progresso> getTodosProgressos() {
-        return progressos;
-    }
-
-    public Favorito adicionarFavorito(Aula aula) {
-        for (Favorito f : favoritos) {
-            if (f.getAula().getIdAula() == aula.getIdAula()) {
-                return f;
-            }
-        }
-        Favorito novo = new Favorito(favoritos.size() + 1, aula, LocalDate.now());
-        favoritos.add(novo);
-        return novo;
-    }
-
-    public Anotacao adicionarAnotacao(Aula aula, String conteudo, String timestamp) {
-        Anotacao nova = new Anotacao(anotacoes.size() + 1, aula, conteudo, timestamp, LocalDate.now());
-        anotacoes.add(nova);
-        return nova;
+    public List<Progresso> getProgressos() {
+        return Collections.unmodifiableList(progressos);
     }
 
     public List<Anotacao> getAnotacoes() {
-        return anotacoes;
+        return Collections.unmodifiableList(anotacoes);
     }
 
     public List<Favorito> getFavoritos() {
-        return favoritos;
+        return Collections.unmodifiableList(favoritos);
+    }
+
+    public List<Certificado> getCertificados() {
+        return Collections.unmodifiableList(certificados);
     }
 }

@@ -1,118 +1,106 @@
 package plataforma.controllers;
 
+import java.time.Duration;
 import java.util.List;
 
-import plataforma.domain.*;
-import plataforma.exceptions.AulaIndisponivelException;
-import plataforma.exceptions.RegraNegocioException;
+import plataforma.domain.Aluno;
+import plataforma.domain.Anotacao;
+import plataforma.domain.Aula;
+import plataforma.domain.Curso;
+import plataforma.domain.Exercicio;
+import plataforma.domain.Favorito;
+import plataforma.domain.Modulo;
+import plataforma.domain.Progresso;
 import plataforma.repository.IRepositorioDados;
 import plataforma.services.ICompiladorIntegrado;
 import plataforma.services.ResultadoExecucao;
 import plataforma.services.ResultadoExercicio;
 
+/** Controlador do caso de uso Realizar Aula Interativa. */
 public class AulaController {
-    private final IRepositorioDados repo;
+    private final IRepositorioDados repositorio;
     private final ICompiladorIntegrado compilador;
+    private final Aluno alunoLogado;
+    private Curso cursoAtual;
+    private Aula aulaAtual;
+    private Progresso progressoAtual;
 
-    public AulaController(IRepositorioDados repo, ICompiladorIntegrado compilador) {
-        this.repo = repo;
+    public AulaController(IRepositorioDados repositorio, ICompiladorIntegrado compilador, Aluno alunoLogado) {
+        this.repositorio = repositorio;
         this.compilador = compilador;
+        this.alunoLogado = alunoLogado;
     }
 
-    public List<Curso> listarCursosDisponiveis() {
-        return repo.listarCursos();
+    /** CO13 (passo 1). */
+    public List<Curso> listarCursos() {
+        return repositorio.listarCursos();
     }
 
-    public Curso selecionarCurso(int idCurso) throws RegraNegocioException {
-        Curso curso = repo.buscarCursoPorId(idCurso);
-        if (curso == null) {
-            throw new RegraNegocioException("Curso não encontrado.");
-        }
-        return curso;
+    /** CO14 (passos 2 e 3 e RN01). */
+    public List<Modulo> selecionarCurso(int idCurso) {
+        Curso c = exigir(repositorio.buscarCursoPorId(idCurso), "Curso não encontrado.");
+        cursoAtual = c;
+        aulaAtual = null;
+        Progresso p = alunoLogado.obterOuCriarProgresso(c);
+        progressoAtual = p;
+        repositorio.salvarUsuario(alunoLogado);
+        return c.getModulos();
     }
 
-    public Aula selecionarAula(Aluno aluno, int idCurso, int idAula)
-            throws RegraNegocioException, AulaIndisponivelException {
-        Curso curso = selecionarCurso(idCurso);
-        Aula aula = curso.buscarAula(idAula);
-        if (aula == null) {
-            throw new RegraNegocioException("Aula não encontrada.");
-        }
-        if (!aula.isDisponivel()) {
-            throw new AulaIndisponivelException("E2: A aula '" + aula.getTitulo() + "' está indisponível.");
-        }
-
-        Progresso prog = aluno.obterOuCriarProgresso(idCurso);
-        prog.registrarAcesso(idAula); // Habilita RN02
-        repo.salvarUsuario(aluno);    // Persistência automática (RN01)
+    /** CO15 (passos 4 e 5 e RN01). */
+    public Aula selecionarAula(int idAula) {
+        Aula aula = exigir(exigir(cursoAtual, "Nenhum curso selecionado.").buscarAula(idAula), "Aula não encontrada.");
+        aulaAtual = aula;
+        progressoAtual.registrarAcessoAula(aula);
+        repositorio.salvarUsuario(alunoLogado);
         return aula;
     }
 
-    public double ajustarVelocidadeVideo(int idCurso, int idAula, double velocidade) throws RegraNegocioException {
-        Curso curso = selecionarCurso(idCurso);
-        Aula aula = curso.buscarAula(idAula);
-        double nova = aula.alterarVelocidade(velocidade);
-        repo.salvarCurso(curso);
-        return nova;
+    /** CO16 (passo 6 e E1). */
+    public ResultadoExecucao executarCodigo(String codigo, String linguagem) {
+        return compilador.compilarEExecutar(codigo, linguagem);
     }
 
-    public Favorito favoritarAula(Aluno aluno, int idCurso, int idAula) throws RegraNegocioException {
-        Curso curso = selecionarCurso(idCurso);
-        Aula aula = curso.buscarAula(idAula);
-        Favorito fav = aluno.adicionarFavorito(aula);
-        repo.salvarUsuario(aluno);
+    /** CO17 (passo 7, E2 e RN01). */
+    public ResultadoExercicio resolverExercicio(int idExercicio, String codigoSolucao, String linguagem) {
+        Modulo m = cursoAtual.buscarModuloDe(aulaAtual());
+        Exercicio ex = exigir(m.buscarExercicio(idExercicio), "Exercício não encontrado no módulo da aula.");
+        ResultadoExercicio resEx = compilador.validarSolucao(ex, codigoSolucao, linguagem);
+        if (resEx.isAprovado()) {
+            progressoAtual.registrarExercicioResolvido(ex);
+            repositorio.salvarUsuario(alunoLogado);
+        }
+        return resEx;
+    }
+
+    /** CO18 (A1). */
+    public Favorito favoritarAula() {
+        Favorito fav = alunoLogado.adicionarFavorito(aulaAtual());
+        repositorio.salvarUsuario(alunoLogado);
         return fav;
     }
 
-    public Anotacao criarAnotacao(Aluno aluno, int idCurso, int idAula, String conteudo, String timestamp)
-            throws RegraNegocioException {
-        if (conteudo == null || conteudo.trim().isEmpty()) {
-            throw new RegraNegocioException("O texto da anotação não pode ser vazio.");
-        }
-        Curso curso = selecionarCurso(idCurso);
-        Aula aula = curso.buscarAula(idAula);
-        Anotacao anot = aluno.adicionarAnotacao(aula, conteudo.trim(), timestamp.trim());
-        repo.salvarUsuario(aluno);
+    /** CO19 (A2). */
+    public Anotacao criarAnotacao(String conteudo, Duration timestampMaterial) {
+        Anotacao anot = alunoLogado.adicionarAnotacao(aulaAtual(), conteudo, timestampMaterial);
+        repositorio.salvarUsuario(alunoLogado);
         return anot;
     }
 
-    public ResultadoExecucao executarCodigo(int idCurso, int idAula, String codigoFonte, String linguagem)
-            throws RegraNegocioException, AulaIndisponivelException {
-        Curso curso = selecionarCurso(idCurso);
-        Aula aula = curso.buscarAula(idAula);
-        if (aula == null || !aula.isDisponivel()) {
-            throw new AulaIndisponivelException("Aula indisponível para execução.");
-        }
-        return compilador.compilarEExecutar(codigoFonte, linguagem);
+    /** CO20 (passos 8 e 9, A3 e RN01). */
+    public StatusConclusao concluirAula() {
+        float percentual = progressoAtual.registrarAulaConcluida(aulaAtual());
+        boolean completo = progressoAtual.estaCompleto();
+        repositorio.salvarUsuario(alunoLogado);
+        return new StatusConclusao(true, completo, percentual);
     }
 
-    public ResultadoExercicio submeterExercicio(Aluno aluno, int idCurso, int idExercicio,
-                                                String codigoSolucao, String linguagem) throws RegraNegocioException {
-        Curso curso = selecionarCurso(idCurso);
-        Exercicio ex = curso.buscarExercicio(idExercicio);
-        if (ex == null) {
-            throw new RegraNegocioException("Exercício não encontrado.");
-        }
-        ResultadoExercicio res = compilador.validarSolucao(
-            codigoSolucao, linguagem, ex.getEntradaTeste(), ex.getSaidaEsperada()
-        );
-        if (res.isAprovado()) {
-            Progresso prog = aluno.obterOuCriarProgresso(idCurso);
-            prog.registrarExercicioResolvido(idExercicio, curso.getTotalItensAvaliaveis());
-            repo.salvarUsuario(aluno);
-        }
-        return res;
+    private Aula aulaAtual() {
+        return exigir(aulaAtual, "Nenhuma aula selecionada.");
     }
 
-    public StatusConclusao concluirAula(Aluno aluno, int idCurso, int idAula) throws RegraNegocioException {
-        Curso curso = selecionarCurso(idCurso);
-        Progresso prog = aluno.obterOuCriarProgresso(idCurso);
-
-        if (!prog.foiAcessada(idAula)) {
-            throw new RegraNegocioException("RN02: O aluno só pode concluir uma aula após acessá-la.");
-        }
-        double pct = prog.registrarConclusaoAula(idAula, curso.getTotalItensAvaliaveis());
-        repo.salvarUsuario(aluno);
-        return new StatusConclusao(pct, pct >= 100.0);
+    private static <T> T exigir(T valor, String mensagem) {
+        if (valor == null) throw new IllegalArgumentException(mensagem);
+        return valor;
     }
 }

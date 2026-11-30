@@ -27,10 +27,17 @@ sequenceDiagram
     actor P as :Professor
     participant ctrl as :CursoController
     participant c as cursoAtual: Curso
+    participant m as m: Modulo
+    participant repo as :IRepositorioDados
 
     P->>+ctrl: removerConteudo(idConteudo, tipo)
     ctrl->>+c: x = buscarConteudo(idConteudo, tipo)
     c-->>-ctrl: x
-    ctrl->>ctrl: conteudoAtual = x
-    ctrl-->>P: solicitação de confirmação da remoção de x
-    deactivate ctrl
+    ctrl->>+c: removerConteudo(x)
+    c->>c: m = buscarModuloDe(x)
+    c->>+m: remover(x)
+    m-->>-c: void
+    c-->>-ctrl: void
+    ctrl->>+repo: salvarCurso(cursoAtual)
+    repo-->>-ctrl: void
+    ctrl-->>-P: conteúdo removido

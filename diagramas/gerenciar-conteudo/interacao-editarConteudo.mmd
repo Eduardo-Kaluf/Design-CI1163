@@ -38,7 +38,7 @@ sequenceDiagram
         x-->>-ctrl: void
         ctrl->>+repo: salvarCurso(cursoAtual)
         repo-->>-ctrl: void
-        ctrl-->>P: conteúdo atualizado e disponível aos alunos
+        ctrl-->>P: conteúdo atualizado
     else E1 - conteúdo reprovado na validação
         ctrl-->>P: erro (RegraNegocioException)
     end

@@ -1,10 +1,14 @@
 package plataforma.services;
 
 import plataforma.domain.Aluno;
-import plataforma.exceptions.AutenticacaoException;
-import plataforma.repository.IRepositorioDados;
 
+/** Serviço de Autenticação (ator secundário): armazena e valida as credenciais. */
 public interface IServicoAutenticacao {
-    Aluno cadastrar(String nome, String email, String senha, int idade, IRepositorioDados repo) throws AutenticacaoException;
-    Aluno login(String email, String senha, IRepositorioDados repo) throws AutenticacaoException;
+    SituacaoEmail validarEmail(String email);
+
+    boolean validarSenha(String senha);
+
+    Aluno salvarCredenciais(String nome, String email, String senha);
+
+    ResultadoAutenticacao login(String email, String senha);
 }

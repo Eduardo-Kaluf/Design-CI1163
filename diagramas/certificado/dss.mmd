@@ -32,16 +32,11 @@ sequenceDiagram
 
     A->>S: emitirCertificado()
     activate S
-    alt progresso do aluno = 100%
+    alt progresso do aluno = 100% (RN01)
         S-->>A: certificado emitido
-        alt Passo 6 - baixar o certificado
-            A->>+S: baixarCertificado()
-            S-->>-A: arquivo PDF do certificado
-        else A1 - compartilhar validação pública
-            A->>+S: compartilharCertificado()
-            S-->>-A: link público de validação
-        end
+        A->>+S: baixarCertificado()
+        S-->>-A: arquivo PDF do certificado
     else E1 - progresso inferior a 100%
-        S-->>A: certificado bloqueado e lista de pendências
+        S-->>A: certificado bloqueado
     end
     deactivate S

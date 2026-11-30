@@ -25,7 +25,7 @@ config:
   sequence:
     mirrorActors: false
 ---
-%% DSS 1/3 - Realizar Aula Interativa: acesso à aula (passos 1 a 5 e E2)
+%% DSS 1/2 - Realizar Aula Interativa: acesso à aula e recursos (passos 1 a 5, A1 e A2)
 sequenceDiagram
     actor Aluno as :Aluno
     participant Sistema as :Sistema
@@ -36,11 +36,15 @@ sequenceDiagram
     Aluno->>+Sistema: selecionarCurso(idCurso)
     Sistema-->>-Aluno: aulas do curso organizadas por módulo
 
-    Aluno->>Sistema: selecionarAula(idAula)
-    activate Sistema
-    alt aula disponível
-        Sistema-->>Aluno: conteúdo da aula (vídeo, transcrição, resumo e exercícios)
-    else E2 - aula indisponível
-        Sistema-->>Aluno: mensagem informando indisponibilidade da aula
+    Aluno->>+Sistema: selecionarAula(idAula)
+    Sistema-->>-Aluno: conteúdo da aula (vídeo, transcrição, resumo e exercícios)
+
+    opt A1 - favoritar aula
+        Aluno->>+Sistema: favoritarAula()
+        Sistema-->>-Aluno: aula favoritada
     end
-    deactivate Sistema
+
+    opt A2 - fazer anotação
+        Aluno->>+Sistema: criarAnotacao(conteudo, timestampMaterial)
+        Sistema-->>-Aluno: anotação salva
+    end
