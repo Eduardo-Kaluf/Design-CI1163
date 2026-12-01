@@ -39,7 +39,7 @@ sequenceDiagram
     Ctrl->>+Repo: salvarUsuario(alunoLogado)
     Repo-->>-Ctrl: void
     create participant status as status: StatusConclusao
-    Ctrl->>status: «create» StatusConclusao(true, completo, percentual)
+    Ctrl--)status: «create» StatusConclusao(true, completo, percentual)
 
     alt A3 - completo
         Ctrl-->>Aluno: status (100%, oferta de emissão do certificado)

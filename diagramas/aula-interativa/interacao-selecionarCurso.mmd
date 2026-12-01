@@ -37,7 +37,7 @@ sequenceDiagram
     Ctrl->>+a: p = obterOuCriarProgresso(c)
     opt alunoLogado ainda não possui Progresso de c
         create participant p as p: Progresso
-        a->>p: «create» Progresso(c)
+        a--)p: «create» Progresso(c)
     end
     a-->>-Ctrl: p
     Ctrl->>Ctrl: progressoAtual = p

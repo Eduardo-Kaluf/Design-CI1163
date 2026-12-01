@@ -35,7 +35,7 @@ sequenceDiagram
     a->>a: fav = buscarFavorito(aulaAtual)
     opt fav == null
         create participant fav as fav: Favorito
-        a->>fav: «create» Favorito(aulaAtual, dataAtual)
+        a--)fav: «create» Favorito(aulaAtual, dataAtual)
     end
     a-->>-Ctrl: fav
     Ctrl->>+Repo: salvarUsuario(alunoLogado)

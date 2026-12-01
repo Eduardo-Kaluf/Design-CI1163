@@ -32,7 +32,7 @@ sequenceDiagram
     P->>+ctrl: criarModulo(titulo, descricao)
     ctrl->>+c: m = criarModulo(titulo, descricao)
     create participant m as m: Modulo
-    c->>m: «create» Modulo(titulo, descricao, ordemNoCurso)
+    c--)m: «create» Modulo(titulo, descricao, ordemNoCurso)
     c->>c: adicionarModulo(m)
     c-->>-ctrl: m
     ctrl->>+repo: salvarCurso(cursoAtual)

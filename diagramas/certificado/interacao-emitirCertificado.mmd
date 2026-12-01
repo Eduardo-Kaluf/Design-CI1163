@@ -45,7 +45,7 @@ sequenceDiagram
         end
         c-->>-p: ch
         create participant cert as cert: Certificado
-        p->>cert: «create» Certificado(alunoLogado, curso, ch)
+        p--)cert: «create» Certificado(alunoLogado, curso, ch)
         cert->>cert: tokenValidacao = gerarTokenValidacao()
         p->>+a: adicionarCertificado(cert)
         a-->>-p: void

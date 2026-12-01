@@ -32,7 +32,7 @@ sequenceDiagram
     Aluno->>+Ctrl: criarAnotacao(conteudo, timestampMaterial)
     Ctrl->>+a: anot = adicionarAnotacao(aulaAtual, conteudo, timestampMaterial)
     create participant anot as anot: Anotacao
-    a->>anot: «create» Anotacao(aulaAtual, conteudo, timestampMaterial, dataAtual)
+    a--)anot: «create» Anotacao(aulaAtual, conteudo, timestampMaterial, dataAtual)
     a-->>-Ctrl: anot
     Ctrl->>+Repo: salvarUsuario(alunoLogado)
     Repo-->>-Ctrl: void

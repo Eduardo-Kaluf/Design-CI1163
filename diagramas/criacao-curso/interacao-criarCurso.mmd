@@ -35,12 +35,12 @@ sequenceDiagram
         ctrl->>+a: p = ativarPerfilProfessor()
         opt perfilProfessor == null
             create participant p as p: Professor
-            a->>p: «create» Professor()
+            a--)p: «create» Professor()
         end
         a-->>-ctrl: p
         ctrl->>+p: c = criarCurso(titulo, descricao, linguagens, nivelDificuldade)
         create participant c as c: Curso
-        p->>c: «create» Curso(titulo, descricao, linguagens, nivelDificuldade)
+        p--)c: «create» Curso(titulo, descricao, linguagens, nivelDificuldade)
         p->>p: adicionarCursoCoordenado(c)
         p-->>-ctrl: c
         ctrl->>+repo: salvarCurso(c)
